@@ -1,0 +1,30 @@
+{% from 'components/icons.html' import icon %}
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#246B5B">
+  <title>{% block title %}SeniorLife{% endblock %} · SeniorLife</title>
+  <link rel="icon" href="{{ url_for('static', filename='brand.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.8.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/seniorlife.css') }}">
+  <script defer src="{{ url_for('static', filename='vendor/lucide-0.468.0.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/seniorlife.js') }}"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Salta al contingut</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="{{ url_for('core.home') if current_user.is_authenticated else url_for('auth.login') }}"><img src="{{ url_for('static', filename='brand.svg') }}" alt="" width="44" height="44"><span>Senior<span class="brand-light">Life</span></span></a>
+  <div class="header-actions">
+    {% if current_user.is_authenticated %}<span class="role-chip">{{ icon('stethoscope' if current_user.role == 'DOCTOR' else 'user-round') }}{{ 'Espai mèdic' if current_user.role == 'DOCTOR' else 'Espai personal' }}</span>{% endif %}
+    <details class="help"><summary>{{ icon('circle-help') }}<span>Ajuda</span></summary><div class="help-content"><strong>Un espai fàcil de fer servir</strong><p>Fes servir el menú inferior per anar a Inici, Avisos o El meu perfil.</p><p>Pots editar i desar les teves dades al perfil. Els mòduls de salut i medicació s'incorporaran més endavant.</p><p>Aquesta és una demostració amb dades fictícies.</p></div></details>
+  </div>
+</div></header>
+<main id="main" class="page-container" tabindex="-1">
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice notice-{{ category }}" role="status">{{ icon('circle-check') }}<span>{{ message }}</span></div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if current_user.is_authenticated %}{% include 'components/navigation.html' %}{% endif %}
+<footer class="site-footer"><span>SeniorLife · Al teu costat, cada dia.</span><span>Prototip universitari · Dades fictícies</span></footer>
+</body>
+</html>

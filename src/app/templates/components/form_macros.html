@@ -1,0 +1,17 @@
+{% macro field(input, hint='', required=false, autocomplete='', type='') %}
+<div class="field-group">
+  {{ input.label(class_='form-label') }}{% if required %}<span class="required-note"> · obligatori</span>{% endif %}
+  {% set described = input.id ~ '-hint ' ~ input.id ~ '-errors' %}
+  {% if type %}
+    {{ input(class_='form-control' ~ (' is-invalid' if input.errors else ''), type=type, autocomplete=autocomplete, aria_describedby=described, aria_invalid='true' if input.errors else 'false') }}
+  {% else %}
+    {{ input(class_='form-control' ~ (' is-invalid' if input.errors else ''), autocomplete=autocomplete, aria_describedby=described, aria_invalid='true' if input.errors else 'false') }}
+  {% endif %}
+  <p id="{{ input.id }}-hint" class="field-hint">{{ hint }}</p>
+  <div id="{{ input.id }}-errors">{% for error in input.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+</div>
+{% endmacro %}
+
+{% macro errors(form) %}
+{% if form.errors %}<div class="notice notice-error" role="alert" tabindex="-1"><strong>Revisa les dades del formulari.</strong><ul>{% for name, messages in form.errors.items() %}{% for message in messages %}<li><a href="#{{ name }}">{{ message }}</a></li>{% endfor %}{% endfor %}</ul></div>{% endif %}
+{% endmacro %}

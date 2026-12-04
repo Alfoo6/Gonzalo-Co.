@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'components/cards.html' import module %}
+{% block title %}Inici{% endblock %}
+{% block content %}
+<section class="welcome-panel" aria-labelledby="welcome-title">
+  <div class="welcome-copy"><p class="eyebrow">{{ 'EL TEU ESPAI MÈDIC' if profile.account.role == 'DOCTOR' else 'EL TEU ESPAI, AL TEU RITME' }}</p>
+  <h1 id="welcome-title">Hola, {{ profile.account.name.split()[0] }}<span class="greeting-dot">.</span></h1>
+  <p class="welcome-description">{% block welcome_description %}{% endblock %}</p>
+  <a class="btn btn-primary" href="{{ url_for('core.profile') }}">{{ icon('user-round') }} El meu perfil {{ icon('arrow-up-right') }}</a></div>
+  <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-heart">{{ icon('heart-handshake') }}</div><span class="art-caption">Sempre a prop teu</span><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✦</span></div>
+</section>
+<section class="modules-section" aria-labelledby="modules-title"><div class="section-heading"><h2 id="modules-title">Què vols fer avui?</h2><span>Tot a mà, en un sol lloc</span></div>
+<div class="module-grid">
+{{ module('Contactes','users-round','Les persones que tens a prop.') }}
+{{ module('Missatges','messages-square','Un espai per estar en contacte.') }}
+{{ module('Videotrucades','video','Més a prop, encara que sigui a distància.') }}
+{{ module('Salut','heart-pulse','El teu seguiment de salut, pas a pas.', true) }}
+{{ module('Medicació','pill','El teu tractament, de manera senzilla.', true) }}
+{{ module('Activitats','calendar-days','Moments per compartir i gaudir.') }}
+</div></section>
+<section class="upcoming-panel" aria-labelledby="upcoming-title"><span class="upcoming-icon">{{ icon('bell') }}</span><div><h2 id="upcoming-title">Pròxims avisos</h2><p>Els avisos encara no estan disponibles en aquesta versió.</p></div><a href="{{ url_for('core.notices') }}" class="text-link">Veure l'estat {{ icon('arrow-right') }}</a></section>
+<p class="demo-note">{{ icon('sprout') }} Estem preparant Salut i Medicació per a la V1. Mentrestant, ja pots completar el teu perfil.</p>
+{% endblock %}

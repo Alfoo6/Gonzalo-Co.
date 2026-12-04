@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from 'components/form_macros.html' import field, errors %}
+{% block title %}Inicia la sessió{% endblock %}
+{% block content %}
+<div class="login-layout"><section class="login-intro"><span class="intro-icon">{{ icon('heart-handshake') }}</span><p class="eyebrow">BENVINGUT A SENIORLIFE</p><h1>Cuidar-te.<br>Connectar.<br><span>Viure millor.</span></h1><p>El teu espai personal per sentir-te acompanyat, amb tot el que necessites a prop.</p><div class="intro-detail">{{ icon('leaf') }} Senzill, proper i al teu ritme.</div></section>
+<section class="panel login-panel" aria-labelledby="login-title"><p class="eyebrow">UN PETIT PAS PER COMENÇAR</p><h2 id="login-title">Inicia la sessió</h2><p>Entra amb el teu compte de demostració.</p>{{ errors(form) }}
+<form method="post" novalidate>{{ form.hidden_tag() }}
+{{ field(form.email, 'El correu del teu compte SeniorLife.', true, 'username', 'email') }}
+{{ field(form.password, '', true, 'current-password') }}
+<button type="submit" class="btn btn-primary w-100">Entrar a SeniorLife {{ icon('arrow-right') }}</button></form>
+<div class="login-note">{{ icon('shield-check') }}<p>Demostració universitària.<br>Només s'utilitzen dades fictícies.</p></div></section></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Avisos{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">AL TEU COSTAT</p><h1>Avisos</h1><p>Un espai per tenir present el que és important.</p></div>
+<section class="panel empty-state"><span class="intro-icon">{{ icon('bell') }}</span><h2>Estem preparant els avisos</h2><p>Els avisos de salut i medicació s'incorporaran en les properes fases.<br>Ara encara no hi ha un servei d'avisos operatiu.</p><a class="btn btn-primary" href="{{ url_for('core.home') }}">{{ icon('house') }} Tornar a l'inici</a></section>
+{% endblock %}

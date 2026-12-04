@@ -6,7 +6,54 @@
 
 SeniorLife és una proposta per combatre la soledat no desitjada de la gent gran, fomentar les relacions socials i facilitar el seguiment de la salut mitjançant dispositius wearables. Aquest repositori centralitza els lliurables del projecte i l'estat de treball de l'equip.
 
-El projecte s'organitza amb metodologia **Agile/Scrum en tres sprints**. Les fites principals són el **4 de desembre** i el **18 de desembre de 2026**. L'estat d'aquesta pàgina s'ha actualitzat el **30 de novembre de 2026**.
+El projecte s'organitza amb metodologia **Agile/Scrum en tres sprints**. Les fites principals són el **4 de desembre** i el **18 de desembre de 2026**. L'estat d'aquesta pàgina s'ha actualitzat el **4 de desembre de 2026**.
+
+## Prototip executable — Foundation
+
+Primera fase implementada: accés de pacient i metge, perfil persistent amb SQLite i inici amb les sis entrades de P10. Salut i Medicació estan previstes per a V1 i encara no són operatives; les altres quatre entrades indiquen «Pròximament». Avisos mostra explícitament l'estat pendent. No s'ha iniciat la fase 2.
+
+Requereix **Python 3.13**. L'entorn `.venv` ja està preparat en aquesta còpia. En una còpia nova, abans de l'arrencada:
+
+```powershell
+python3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Ordres d'arrencada des de PowerShell (no cal activar l'entorn ni canviar la política d'execució):
+
+```powershell
+Set-Location 'C:\Users\alfon\Desktop\UNI\3r curs\Enginyeria del Programari\Projecte\SeniorLife'
+$env:SENIORLIFE_SECRET_KEY = (& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))")
+.\.venv\Scripts\python.exe -m flask --app src.app:create_app db upgrade
+.\.venv\Scripts\python.exe -m scripts.seed_demo
+.\.venv\Scripts\python.exe -m flask --app src.app:create_app run --host 127.0.0.1 --port 5000
+```
+
+Obriu [SeniorLife local](http://127.0.0.1:5000). El servidor és de desenvolupament local; debug desactivat. Per aturar-lo en una consola pròpia: `Ctrl+C`. Una nova clau invalida les sessions anteriors però conserva els perfils. La base és `instance/seniorlife.sqlite`, exclosa de Git; les migracions l'actualitzen sense reinicialitzar-la. `.env.example` documenta les variables, però no es carrega automàticament. Opcionalment, `SENIORLIFE_DATABASE_URL` permet indicar una altra URI SQLite absoluta.
+
+Tots els comptes són ficticis. **Contrasenya comuna: `SeniorLifeDemo!13`**.
+
+| Rol | Compte | Assignació |
+| --- | --- | --- |
+| Pacient | `pacient.a@example.test` | Maria Garcia → Joan Soler |
+| Metge | `metge.a@example.test` | Joan Soler |
+| Pacient | `pacient.b@example.test` | Pere Vidal → Laia Roca |
+| Metge | `metge.b@example.test` | Laia Roca |
+
+El seed és idempotent: no substitueix perfils, hashes ni assignacions existents; una col·lisió incompatible avorta tota la transacció. Les contrasenyes públiques són només per a aquesta demostració local. No hi ha registre públic ni recuperació de contrasenya.
+
+Verificació des de l'arrel del repositori:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest --cov=src/app --cov-report=term-missing
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m pip check
+```
+
+Els tests usen SQLite temporal, CSRF real i un rellotge fix. Inclouen migració des de zero, permisos, restriccions, reintents del seed i persistència després d'una nova instància. Les versions d'execució i desenvolupament estan fixades als dos requirements. Bootstrap 5.3.8 i Lucide 0.468.0 es distribueixen localment amb les seves llicències, sense CDN en executar l'aplicació.
+
+Recorregut de prova personal: entrar amb cada rol → obrir El meu perfil → editar i desar → sortir i tornar a entrar → comprovar les dades → editar sense desar i cancel·lar → tornar a Inici i Avisos. La revisió visual en navegador queda pendent: Computer Use no ha pogut identificar l'URL de Brave i ha aturat l'automatització. Els resultats i la traçabilitat són a [ROADMAP.md](ROADMAP.md).
 
 ## Enllaços ràpids
 
@@ -35,7 +82,7 @@ Les dates i els autors de la taula es basen en `git log --follow`; les hores só
 | P8 | [Diagrama de classes P8](docs/04-model-domini/DiagramaClasses-P8.png) | ✅ Completat | Héctor Berger (addició i darrera modificació) | 28/11/2026 14:33:04 / 28/11/2026 14:33:04 |
 | P9 | [Diagrama de classes P9](docs/04-model-domini/DiagramaClasses-P9.png) | ✅ Completat | Héctor Berger (addició i darrera modificació) | 28/11/2026 14:33:04 / 28/11/2026 14:33:04 |
 | P10 | [Wireframes](docs/05-disseny-ui/Wireframes-P10.pdf) | ✅ Completat | Alfons Baiges (addició i darrera modificació) | 28/11/2026 23:45:32 / 29/11/2026 00:32:05 |
-| P11 | [Prototip funcional Sprint 3 (`src/`)](src/) | 📋 Pendent — entrega 18/12/2026 | — | — |
+| P11 | [Prototip funcional Sprint 3 (`src/`)](src/) | 🚧 Foundation implementada; resta de V1 pendent — entrega 18/12/2026 | Canvis locals sense commit | 04/12/2026 |
 
 ## Historial de versions documental
 
@@ -58,6 +105,8 @@ Registre reconstruït dels commits que han afegit o actualitzat la documentació
 | 1.3 | 29/11/2026 00:34:05 | Yuehan Lin | Actualització dels diagrames d'activitat P6. | No consta a Git |
 
 Els noms d'autor s'han normalitzat a partir dels usuaris Git: `alfons` → Alfons Baiges, `HectorBerger` → Héctor Berger, `FerranTornerUAB` → Ferran Torner, `Jordi-Lin` → Yuehan Lin i `Gonzalo-UAB` → Gonzalo Maurín. 
+
+Actualització local del 04/12/2026, sense commit: implementació Foundation, dependències fixades, migració, seed, tests i instruccions d'arrencada. No modifica l'historial Git documental anterior ni dona per completada la V1.
 
 ## Guia ràpida de contribució
 

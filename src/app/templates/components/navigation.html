@@ -1,0 +1,6 @@
+{% from 'components/icons.html' import icon %}
+<nav class="main-navigation" aria-label="Navegació principal">
+  {% for endpoint, label, symbol in [('core.home','Inici','house'), ('core.notices','Avisos','bell'), ('core.profile','El meu perfil','user-round')] %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="active" aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+  {% endfor %}
+</nav>
