@@ -1,5 +1,19 @@
 ﻿# SeniorLife
 
+## Nota per al professorat
+
+La documentació de les entregues està organitzada per preguntes a `docs/`:
+
+| Entrega / preguntes | Ubicació |
+| --- | --- |
+| Document de la primera entrega | [Proposta de servei i compromís d’entrega](<releases/Proposta_de_Servei_i_Compromís_de_Entrega_Gonzalo&Co.pdf>) |
+| P1–P3 | [Requisits, conflictes i dependències](docs/01-requisits/) |
+| P4–P5 | [Casos d’ús, diagrames i DCUS](docs/02-casos-us/) |
+| P6–P7 | [Diagrames d’activitat i de seqüència](docs/03-diagrames-dinamics/) |
+| P8–P9 | [Models de domini](docs/04-model-domini/) |
+| P10 | [Wireframes](docs/05-disseny-ui/) |
+| P11 · Prototip funcional | [Codi de l’aplicació](src/app/) i [tests](tests/) |
+
 Prototip universitari d’Enginyeria del Programari · UAB · Gonzalo & Co.
 Acompanyament quotidià: salut, medicació, visites, seguiment cardíac simulat i grups amb activitats.
 
