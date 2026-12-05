@@ -1,12 +1,23 @@
-"""Comptes ficticis Foundation; no crea ni sobreescriu dades mèdiques."""
+"""Demo incremental fictícia; mai sobreescriu comptes ni registres existents."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from werkzeug.security import generate_password_hash
 
 from src.app import create_app
-from src.app.models import Patient, User
+from src.app.models import (
+    IoTDevice,
+    MedicalRecord,
+    MedicalVisit,
+    MedicationSchedule,
+    Patient,
+    Prescription,
+    PrescriptionRevision,
+    Threshold,
+    User,
+    VitalSign,
+)
 from src.app.models.enums import Role
 
 DEMO_PASSWORD = "SeniorLifeDemo!13"
@@ -45,6 +56,13 @@ def seed_demo(sessions, clock):
                 session.flush()
                 created += 1
             users[email] = user
+        sign = session.scalar(select(VitalSign).where(VitalSign.code == "CARDIAC"))
+        if sign and sign.unit != "bpm":
+            raise ValueError("Col·lisió incompatible de constant cardíaca")
+        if not sign:
+            sign = VitalSign(code="CARDIAC", unit="bpm", integer_only=False, domain_min=0)
+            session.add(sign)
+            session.flush()
         for suffix in ("a", "b"):
             user = users[f"pacient.{suffix}@example.test"]
             doctor = users[f"metge.{suffix}@example.test"]
@@ -52,7 +70,73 @@ def seed_demo(sessions, clock):
             if patient and patient.doctor_id != doctor.id:
                 raise ValueError(f"Col·lisió incompatible d'assignació: {user.email}")
             if not patient:
-                session.add(Patient(user_id=user.id, doctor_id=doctor.id))
+                patient = Patient(user_id=user.id, doctor_id=doctor.id)
+                session.add(patient)
+                session.flush()
+            if not session.scalar(select(IoTDevice.id).where(IoTDevice.patient_id == patient.id)):
+                session.add(
+                    IoTDevice(
+                        patient_id=patient.id,
+                        serial=f"DEMO-{patient.id}",
+                        name="Rellotge simulat",
+                        connection_status="CONNECTED",
+                    )
+                )
+            record = session.scalar(
+                select(MedicalRecord).where(MedicalRecord.patient_id == patient.id)
+            )
+            if not record:
+                record = MedicalRecord(patient_id=patient.id)
+                session.add(record)
+                if suffix == "b":
+                    now = clock.now()
+                    record.status = "VALIDATED"
+                    record.diseases = "Antecedents ficticis de demostració"
+                    record.declared_medication = "Tractament Demo B"
+                    record.planned_visit_at = now + timedelta(days=1)
+                    record.submitted_at = record.validated_at = now
+                    record.validated_by_id = doctor.id
+                    record.data_reviewed = record.medication_reviewed = True
+                    session.flush()
+                    session.add(
+                        MedicalVisit(
+                            record_id=record.id,
+                            doctor_id=doctor.id,
+                            scheduled_at=record.planned_visit_at,
+                            status="COMPLETED",
+                            completed_at=now,
+                        )
+                    )
+                    session.add(
+                        Threshold(
+                            patient_id=patient.id,
+                            vital_sign_id=sign.id,
+                            minimum=60,
+                            maximum=100,
+                            risk="LOW",
+                        )
+                    )
+                    prescription = Prescription(
+                        patient_id=patient.id, status="ACTIVE", created_at=now
+                    )
+                    session.add(prescription)
+                    session.flush()
+                    revision = PrescriptionRevision(
+                        prescription_id=prescription.id,
+                        revision_number=1,
+                        name="Tractament Demo B",
+                        dose=1,
+                        dose_unit="unitat fictícia",
+                        valid_from=now,
+                    )
+                    session.add(revision)
+                    session.flush()
+                    session.add_all(
+                        [
+                            MedicationSchedule(revision_id=revision.id, minute_of_day=minute)
+                            for minute in (8 * 60, 20 * 60)
+                        ]
+                    )
         session.flush()
     return created
 

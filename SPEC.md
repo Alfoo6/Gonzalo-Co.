@@ -1,5 +1,17 @@
 # SeniorLife — Especificació funcional V1
 
+**Fase 4 autoritzada el 05/12/2026:** aprovades per l'equip la simplificació,
+medicació, targetes clicables i sol·licituds de visita de la versió anterior.
+El nucli de monitoratge és cardíac, amb consentiment i activació separats,
+simulació mèdica manual i dades identificades com a simulades. Salut presenta
+rellotge, última mesura, historial secundari i privacitat; només el metge veu
+llindars, risc i simulador. Avisos agrupa preses pendents d'avui/pròximes 24 hores,
+peticions i confirmacions de visita i alertes de salut, reutilitzant les dades
+existents. No hi ha motor de notificacions ni processos de fons. Les constants
+secundàries queden pendents per prioritzar el recorregut cardíac complet.
+Activitats i grups són la prioritat de la següent iteració, pendent d'autorització;
+tampoc s'inicia la fase de revisió final.
+
 Estat: especificació de planificació, 04/12/2026. Destinataris: equip Gonzalo&Co. Lliurament previst: 18/12/2026. Aquest document defineix comportament verificable; les normes de desenvolupament són a `AGENTS.md`. L'arquitectura i la persistència física es definiran posteriorment a `ARCHITECTURE.md`.
 
 ## 1. Fonts i caràcter dels requisits
@@ -29,11 +41,13 @@ Estat: especificació de planificació, 04/12/2026. Destinataris: equip Gonzalo&
 
 L'inici conserva les sis entrades de W1. Salut i Medicació són operatives; Contactes, Missatges, Videotrucades i Activitats mostren «Pròximament» i no ofereixen operacions. La resta d'exclusions no introdueixen entrades noves al menú.
 
+**Orientació de producte confirmada el 05/12/2026:** SeniorLife és una aplicació d'acompanyament quotidià per a persones grans. L'inici del pacient prioritza «El teu dia» amb preses i pròxims recordatoris calculats sobre dades persistides. La medicació presenta hora, nom, dosi, acció gran per marcar/desmarcar i progrés senzill; el tractament complet és una consulta secundària. El registre és inicial i, després de validar-lo, queda al perfil o desplegable a Salut. No s'exposen enums, llindars ni administració clínica al pacient. El metge disposa d'una àrea professional diferenciada, centrada en pacients assignats, registres, tractaments i avisos, sense obligació de reproduir les sis entrades del pacient. El monitoratge futur mantindrà configuració tècnica mèdica i consulta senzilla del pacient. Activitats i social són ampliacions prioritàries després del nucli, encara no autoritzades. No es canvien les regles de negoci ni la identitat visual aprovada.
+
 | Actor | Accés i operacions autoritzades |
 | --- | --- |
 | Visitant | Només inici de sessió amb comptes ficticis precreats. |
-| Pacient | Només dades pròpies; perfil bàsic; esborrany i enviament mèdic; consulta del tractament, mesures i avisos; registre de preses; consentiment i activació/desactivació del monitoratge. |
-| Metge | Perfil propi i pacients assignats: revisió mèdica, proves, validació, prescripcions, llindars, consulta de mesures, simulador i revisió d'alertes. No pot consentir ni activar el monitoratge en nom del pacient. |
+| Pacient | Només dades pròpies; perfil bàsic; esborrany i enviament mèdic; sol·licitud de visita i consulta de la resposta; consulta del tractament, mesures i avisos; registre de preses; consentiment i activació/desactivació del monitoratge. |
+| Metge | Perfil propi i pacients assignats: revisió mèdica, proves, validació, programació de visites sol·licitades, prescripcions, llindars, consulta de mesures, simulador i revisió d'alertes. No pot consentir ni activar el monitoratge en nom del pacient. |
 
 Cada pacient té exactament un metge assignat; un metge pot tenir diversos pacients o cap. L'assignació és preconfigurada i no editable des de la V1. Cuidador i urgències són destinataris ficticis, sense comptes ni accés.
 
@@ -67,6 +81,10 @@ L'esborrany admet camps incomplets i es recupera després d'una nova sessió; el
 Les altres transicions es deneguen sense canvis, inclosa la validació directa des de PENDING_TESTS. Repetir l'enviament o l'aprovació ja efectuats no duplica registres, visites ni prescripcions. El pacient consulta el registre enviat però no el modifica; la informació addicional la incorpora el metge durant la revisió simulada (D2).
 
 Una visita passa de SCHEDULED a COMPLETED només per acció del metge assignat. La pantalla indica «Videoconsulta simulada» i permet completar-la immediatament per demostrar el flux, encara que la cita sigui futura (D3). No hi ha àudio, vídeo ni prova mèdica real. Una visita addicional conserva l'anterior; no s'implementa gestió avançada d'agenda. El pas 4 es presenta com «Revisió i enviament», per distingir-lo de l'aprovació mèdica.
+
+**Ampliació autoritzada després de la revisió humana de fase 3 (05/12/2026):** les targetes actives de l'inici són enllaços complets amb fletxa, hover i focus; sense «Disponible» ni «Obrir…», sense controls niats. Les quatre pendents conserven «Pròximament» i no tenen enllaç.
+
+**Sol·licitar visita:** des de Salut, el pacient propietari tria un únic motiu (revisió general, dubtes sobre medicació, no em trobo bé o altres consultes), una modalitat preferida (videotrucada o presencial) i una nota opcional de fins a 2000 caràcters. La petició queda pendent, vinculada al pacient i al seu metge assignat; s'explica que no és un servei d'urgències. El metge assignat consulta les pendents i confirma data/hora futures d'Europe/Madrid i resposta opcional (2000 caràcters). El pacient veu la confirmació, modalitat, data/hora i resposta a Salut. Repetir una programació idèntica no duplica la visita; una petició ja programada no es reprograma en aquesta ampliació. Les visites sol·licitades són independents de les inicials i no intervenen en els prerequisits de validació. No modifiquen registre, consentiment, monitoratge ni tractament. Sense disponibilitat, reserves automàtiques, calendari avançat, diagnòstic ni connexions reals; modalitats i programació són dades del prototip amb persones fictícies.
 
 ### M2 — Salut, consentiment i simulació
 
@@ -123,7 +141,8 @@ L'inici del metge ofereix accés a l'àrea mèdica, amb pacients assignats, regi
 | Pantalla V1 | Referència P10 i navegació |
 | --- | --- |
 | Inici de sessió | Complementària: necessària per distingir els dos rols; després porta al seu inici. |
-| Inici de pacient/metge | W1: sis entrades, pròxims avisos; el metge té a més accés a W14. Salut/Medicació del metge obren la selecció d'un pacient assignat. |
+| Inici del pacient | W1: sis entrades i «El teu dia» amb preses i recordatoris reals. |
+| Inici del metge | W14: pacients assignats, registres pendents, accés als tractaments i estat dels avisos. Experiència professional diferenciada. |
 | La meva salut | W6: últims valors, connexió, consentiment/monitoratge, metge assignat i historial; l'ECG original s'omet. |
 | La meva medicació | W7: tractament, preses d'avui i pròximes; historial anterior si s'implementa S. |
 | Registre, passos 1–4 | W8–W11: dades, medicació declarada, cita i resum/enviament; accés des del perfil i de Salut quan el registre encara no està validat. |

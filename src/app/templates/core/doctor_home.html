@@ -1,2 +1,6 @@
-{% extends 'core/home.html' %}
-{% block welcome_description %}Benvingut al teu espai de SeniorLife. La gestió mèdica dels pacients s'incorporarà en la propera fase.{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Àrea mèdica{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">EL TEU ESPAI PROFESSIONAL</p><h1>Hola, {{ profile.account.name.split()[0] }}.</h1><p>Revisa els registres i gestiona els tractaments dels teus pacients.</p></div>
+{% include 'medical/dashboard_content.html' %}
+{% endblock %}

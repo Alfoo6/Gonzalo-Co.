@@ -12,6 +12,10 @@
 </div>
 {% endmacro %}
 
+{% macro check(input) %}
+<div class="check-field">{{ input(class_='form-check-input', aria_describedby=input.id ~ '-errors') }}{{ input.label(class_='form-check-label') }}<div id="{{ input.id }}-errors">{% for message in input.errors %}<p class="field-error">{{ message }}</p>{% endfor %}</div></div>
+{% endmacro %}
+
 {% macro errors(form) %}
-{% if form.errors %}<div class="notice notice-error" role="alert" tabindex="-1"><strong>Revisa les dades del formulari.</strong><ul>{% for name, messages in form.errors.items() %}{% for message in messages %}<li><a href="#{{ name }}">{{ message }}</a></li>{% endfor %}{% endfor %}</ul></div>{% endif %}
+{% if form.errors %}<div class="notice notice-error" role="alert" tabindex="-1"><strong>Revisa les dades del formulari.</strong><ul>{% for name, messages in form.errors.items() %}{% for message in messages %}<li><a href="#{{ form[name].id if name in form else name }}">{{ message }}</a></li>{% endfor %}{% endfor %}</ul></div>{% endif %}
 {% endmacro %}

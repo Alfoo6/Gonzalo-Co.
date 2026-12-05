@@ -1,6 +1,6 @@
 # SeniorLife — Pla d'implementació incremental
 
-Pla del 04/12/2026 per al lliurament del 18/12/2026. Referències: [AGENTS.md](AGENTS.md), [SPEC.md](SPEC.md) i [ARCHITECTURE.md](ARCHITECTURE.md). L'especificació i l'arquitectura estan aprovades, amb telèfon obligatori per al metge i opcional per al pacient. **Foundation implementada i verificada automàticament el 04/12/2026; revisió visual/humana pendent.** Aquest document ordena el treball; no redefineix els contractes ni el model.
+Pla del 04/12/2026 per al lliurament del 18/12/2026. Referències: [AGENTS.md](AGENTS.md), [SPEC.md](SPEC.md) i [ARCHITECTURE.md](ARCHITECTURE.md). L'especificació i l'arquitectura estan aprovades, amb telèfon obligatori per al metge i opcional per al pacient. **Foundation aprovada per l'equip després de la implementació, l'auditoria tècnica independent i una revisió visual humana satisfactòria.** Aquest document ordena el treball; no redefineix els contractes ni el model.
 
 ## 1. Prioritat, dependències i estat
 
@@ -8,12 +8,16 @@ El nucli entregable són els **21 requisits I** de SPEC. Els quatre requisits S 
 
 | Fase | Depèn de | Resultat de la fita | Estat inicial / evidència |
 | --- | --- | --- | --- |
-| 1 — Foundation | Documents aprovats; Python 3.13 verificable | Aplicació navegable amb accés, perfil i identitat visual | Implementada; 40 tests i checks superats. Revisió visual/humana pendent; vegeu §10.1 |
-| 2 — Medical workflow | Fase 1 verificada | Registre validable amb medicació i llindars reals | Pendent / sense execució |
-| 3 — Medication | Fase 2 verificada | Tractament i preses funcionals sense perdre historial | Pendent / sense execució |
-| 4 — Monitoring & alerts | Fases 2–3 verificades | Flux cardíac i alertes completes; tot el nucli I disponible | Pendent / sense execució |
+| 1 — Foundation | Documents aprovats; Python 3.13 verificable | Aplicació navegable amb accés, perfil i identitat visual | Aprovada; revisió humana satisfactòria comunicada per l'equip. Correccions d'auditoria verificades; §10.1–10.2 |
+| 2 — Medical workflow | Fase 1 verificada | Registre validable amb medicació i llindars reals | Aprovació humana funcional i qualitat visual satisfactòria comunicades per l'equip el 05/12/2026. Reorientació de producte a §10.3; evidència tècnica de fase 2 a §10.2 |
+| 3 — Medication | Fase 2 verificada | Tractament i preses funcionals sense perdre historial | Aprovació visual i funcional satisfactòria comunicada per l'equip el 05/12/2026; §10.3–10.4. Ajustos autoritzats de targetes i visites a §10.4 |
+| 4 — Monitoring & alerts | Fases 2–3 verificades | Flux cardíac i alertes completes; tot el nucli I disponible | Implementada; revisió humana pendent. Evidències a §10.5 |
 | 5 — Quality & delivery | Fases 1–4 verificades | V1 entregable amb evidències i instruccions reproduïbles | Pendent / sense execució |
 | 6 — Optional improvements | Fase 5 completada i autorització explícita per a les ampliacions escollides | Millores seleccionades, sense regressions del nucli | Pendent / no autoritzada encara |
+
+**Prioritat comunicada el 05/12/2026:** després de fase 4, l'equip vol dedicar la
+següent iteració a Activitats i grups d'interès. Aquesta ampliació i la revisió
+final continuen pendents d'autorització; no s'han iniciat en aquesta fase.
 
 **Dependències que no es poden simular:**
 
@@ -67,7 +71,7 @@ Les dues últimes ordres usen configuració local amb SECRET_KEY definida fora d
 - [x] Implementar sessió, autorització bàsica al servidor, consulta/edició/cancel·lació de perfil, errors i PRG.
 - [x] Crear layout, components, paleta, Bootstrap/Lucide locals i inici per rol segons W1/W16. Salut i Medicació indiquen «Previst per a V1 · encara no operatiu»; les altres quatre entrades, «Pròximament».
 - [x] Afegir i executar els primers tests unitaris/integració i les comprovacions comunes; comprovar arrencada i recorregut HTTP dels quatre comptes.
-- [ ] Verificar visualment les pantalles al navegador en tauleta/mòbil: intent bloquejat per Computer Use; pendent de prova personal de l'equip.
+- [x] Revisió visual humana de Foundation satisfactòria, comunicada per l'equip després de l'auditoria independent. No s'hi atribueixen proves específiques d'accessibilitat ni dispositius no documentats.
 
 **Components:** fitxers de dependències/configuració; `src/app/{__init__,config,extensions,persistence,time_utils}.py`; models User/Patient i tipus; serveis auth/profile/access; Blueprints auth/core, formularis, templates/static; `migrations/`, `scripts/seed_demo.py`, `tests/conftest.py` i tests M0. No s'exigeix crear la resta de l'arbre d'ARCHITECTURE encara.
 
@@ -83,14 +87,14 @@ Les dues últimes ordres usen configuració local amb SECRET_KEY definida fora d
 
 **Tasques:**
 
-- [ ] Incorporar MedicalRecord/MedicalVisit i migracions; crear DRAFT per als pacients existents sense perdre perfils.
-- [ ] Incorporar el mínim real de Prescription/PrescriptionRevision/MedicationSchedule: propostes amb nom/dosi/unitat/horaris, confirmació mèdica i activació amb vigència en validar.
-- [ ] Incorporar VitalSign cardíac i Threshold, amb configuració real per pacient, unitat, risc i restriccions. No crear encara Measurement, Alert o Notification.
-- [ ] Implementar els quatre passos W8–W11, desar/recuperar esborrany, resum/enviament i bloqueig d'edició del pacient després d'enviar.
-- [ ] Crear àrea mèdica inicial W14/detall: només pacients assignats, registres pendents, correccions, medicació i llindars.
-- [ ] Implementar visita simulada explícita, petició de proves amb text, resultats i retorn a revisió; centralitzar transicions i reintents.
-- [ ] Implementar validació atòmica amb els prerequisits de SPEC; activar les prescripcions preparades i mantenir monitoratge desactivat. Permetre actualitzacions mèdiques posteriors autoritzades.
-- [ ] Ampliar seed de manera incremental i executar tests i comprovacions comunes. No presentar encara seguiment de preses ni monitoratge com a operatius.
+- [x] Incorporar MedicalRecord/MedicalVisit i migracions; crear DRAFT per als pacients existents sense perdre perfils.
+- [x] Incorporar el mínim real de Prescription/PrescriptionRevision/MedicationSchedule: propostes amb nom/dosi/unitat/horaris, confirmació mèdica i activació amb vigència en validar.
+- [x] Incorporar VitalSign cardíac i Threshold, amb configuració real per pacient, unitat, risc i restriccions. No crear encara Measurement, Alert o Notification.
+- [x] Implementar els quatre passos W8–W11, desar/recuperar esborrany, resum/enviament i bloqueig d'edició del pacient després d'enviar.
+- [x] Crear àrea mèdica inicial W14/detall: només pacients assignats, registres pendents, correccions, medicació i llindars.
+- [x] Implementar visita simulada explícita, petició de proves amb text, resultats i retorn a revisió; centralitzar transicions i reintents.
+- [x] Implementar validació atòmica amb els prerequisits de SPEC; activar les prescripcions preparades i mantenir monitoratge desactivat. Permetre actualitzacions mèdiques posteriors autoritzades.
+- [x] Ampliar el seed incremental i executar tests i comprovacions comunes: 100 tests i checks superats; resultats i limitacions a §10.2. Seguiment de preses i monitoratge identificats com a pendents.
 
 **Components:** models mèdics i mínim dels de medicació/Threshold/VitalSign; MedicalRecordService, mètodes necessaris de MedicationService i `MonitoringService.configure_threshold`; formularis, Blueprints medical_records/medical, templates del registre/detall, migracions i tests associats.
 
@@ -106,13 +110,13 @@ Les dues últimes ordres usen configuració local amb SECRET_KEY definida fora d
 
 **Tasques:**
 
-- [ ] Reutilitzar propostes/revisions/horaris existents; completar modificació i retirada de tractament actiu amb la vigència aprovada a ARCHITECTURE §5.3.
-- [ ] Incorporar MedicationIntake i migració amb unicitat de prescripció lògica/data/hora i FK corresponents.
-- [ ] Implementar consulta de tractament vigent, ocurrències d'avui i pròximes 24 hores, sense escriure en GET ni generar tasques en segon pla.
-- [ ] Implementar marcar/desmarcar amb estat desitjat, autorització, data d'avui i presa vençuda; reintents sense duplicats.
-- [ ] Preservar revisions passades i reconstruir preses vençudes no registrades, incloses les de tractaments retirats.
-- [ ] Implementar W7 i integrar gestió mèdica al detall; activar Medicació a l'inici i mantenir l'etiqueta pendent de Salut fins a completar-la.
-- [ ] Ampliar demo i executar tests i comprovacions comunes. No crear encara la pantalla d'historial de dies anteriors.
+- [x] Reutilitzar propostes/revisions/horaris existents; completar modificació i retirada de tractament actiu amb la vigència aprovada a ARCHITECTURE §5.3.
+- [x] Incorporar MedicationIntake i migració amb unicitat de prescripció lògica/data/hora i FK corresponents.
+- [x] Implementar consulta de tractament vigent, ocurrències d'avui i pròximes 24 hores, sense escriure en GET ni generar tasques en segon pla.
+- [x] Implementar marcar/desmarcar amb estat desitjat, autorització, data d'avui i presa vençuda; reintents sense duplicats.
+- [x] Preservar revisions passades i reconstruir preses vençudes no registrades, incloses les de tractaments retirats.
+- [x] Implementar W7 i integrar gestió mèdica al detall; activar Medicació a l'inici. Salut manté el registre inicial i identifica el seguiment de mesures com a «Pròximament».
+- [x] Tancar evidències de tests/checks i demo a §10.3. Sense pantalla d'historial de dies anteriors.
 
 **Components:** `models/medication.py`, MedicationService, consultes, formularis i Blueprints medication/medical, W7, seed, migracions i tests M3.
 
@@ -128,14 +132,14 @@ Les dues últimes ordres usen configuració local amb SECRET_KEY definida fora d
 
 **Tasques:**
 
-- [ ] Incorporar IoTDevice, ConsentEvent, Measurement, Alert i Notification amb migracions incrementals i restriccions aprovades; reutilitzar Threshold/VitalSign cardíac.
-- [ ] Implementar consentiment explícit, activació/desactivació i connexió/desconnexió amb les guardes centralitzades de SPEC; mai reactivar automàticament.
-- [ ] Implementar WearableSimulator/ManualWearableSimulator, UUID estable i generació manual normal/anòmala amb valors i unitats vàlids.
-- [ ] Implementar recepció i historial cardíac, comparació inclusiva de llindars, Simple Factory d'alerta MEDICAL, Protocol Strategy i estratègia interna de notificació simulada.
-- [ ] Desar mesura, alertes i notificacions en una transacció; reintents coincidents sense duplicats i contingut conflictiu rebutjat.
-- [ ] Implementar W6, avisos W12, revisió idempotent i integració completa de mesures, alertes i comptadors a W14/detall.
-- [ ] Activar Salut a l'inici; conservar les altres quatre entrades «Pròximament». No afegir altres constants, comunicacions externes S o claus temporals.
-- [ ] Ampliar seed i demo, executar tests i comprovacions comunes i recórrer el flux complet M0–M5.
+- [x] Incorporar IoTDevice, ConsentEvent, Measurement, Alert i Notification amb migracions incrementals i restriccions aprovades; reutilitzar Threshold/VitalSign cardíac.
+- [x] Implementar consentiment explícit, activació/desactivació i connexió/desconnexió amb les guardes centralitzades de SPEC; mai reactivar automàticament.
+- [x] Implementar WearableSimulator/ManualWearableSimulator, UUID estable i generació manual normal/anòmala amb valors i unitats vàlids.
+- [x] Implementar recepció i historial cardíac, comparació inclusiva de llindars, Simple Factory d'alerta MEDICAL, Protocol Strategy i estratègia interna de notificació simulada.
+- [x] Desar mesura, alertes i notificacions en una transacció; reintents coincidents sense duplicats i contingut conflictiu rebutjat.
+- [x] Implementar W6, avisos W12, revisió idempotent i integració completa de mesures, alertes i comptadors a W14/detall.
+- [x] Activar Salut a l'inici; conservar les altres quatre entrades «Pròximament». No afegir altres constants, comunicacions externes S o claus temporals.
+- [x] Ampliar seed i demo, executar tests i comprovacions comunes i recórrer el flux complet M0–M5.
 
 **Components:** models de monitoratge/alertes, Monitoring/Measurement/AlertService i consultes; `interfaces/wearable.py`, `interfaces/notification.py`, factory, simulador i Strategy interna; Blueprints health/alerts/medical, W6/W12, migracions i tests M2/M4/M5.
 
@@ -249,4 +253,157 @@ Els prompts són plantilles, **no autorització actual per executar-los**. Despr
 
 **Limitació de verificació visual:** el connector de navegador no estava disponible. L'intent posterior amb Brave mitjançant Computer Use ha estat aturat per l'eina perquè no podia identificar l'URL actual amb prou confiança per aplicar la seva política. No s'ha continuat l'automatització ni s'ha donat per revisada cap pantalla renderitzada en navegador. Queden pendents la prova personal en tauleta/mòbil, el focus amb teclat i la revisió humana. El recorregut i les ordres exactes són al README.
 
-**Resultat i límit:** Foundation implementada i comprovacions automàtiques/HTTP superades; preparada per a prova personal. No hi ha desviacions funcionals de l'abast aprovat. La revisió visual/humana continua pendent i no s'ha iniciat la fase 2. Continuen pendents l'enunciat P11 i la discrepància documental del commitment ja descrits al pla.
+**Resultat original de Foundation:** implementació i comprovacions automàtiques/HTTP superades. **Actualització comunicada per l'equip:** l'auditoria tècnica independent i la revisió visual humana han estat satisfactòries i Foundation queda aprovada. No s'atribueixen a aquesta revisió proves específiques d'accessibilitat, teclat, contrast o dispositius que no s'han documentat. Els dos punts menors d'auditoria es tracten a §10.2. Continuen pendents l'enunciat P11 i la discrepància documental del commitment.
+
+### 10.2 Evidències de Medical workflow — 04/12/2026
+
+**Autorització i abast:** exclusivament fase 2 i les dues correccions menors d'auditoria de Foundation. `.venv` existent amb Python 3.13.14; sense dependències noves, commits, push, canvis als originals ni inici de fase 3. S'han consultat AGENTS/SPEC/ARCHITECTURE/ROADMAP, els UML P8/P9 i visualment els wireframes W8–W11 i W14 (pàgines 6, 7 i 9 del PDF).
+
+**Foundation:** `user_loader` prepara una identitat anònima abans de consultar; les plantilles d'error no inicien una nova càrrega d'identitat i les capçaleres HTTP no consulten `current_user`. Una consulta bloquejada retorna 503; un 404 anterior a l'autenticació continua essent 404 sense llegir la DB. `test_locked_user_loader_returns_503_without_retry` comprova una única crida; `test_real_sqlite_exclusive_lock_returns_503` manté un bloqueig exclusiu real, comprova errors i recuperació. `test_seed_rolls_back_new_insertions_before_later_collision` força una inserció i flush nous abans d'una col·lisió de rol posterior i comprova que no resta cap compte nou.
+
+**Persistència:** migració incremental `d77ba74eb6a0` sobre `ca307be97c99`. Afegeix MedicalRecord, MedicalVisit, Prescription, PrescriptionRevision, MedicationSchedule, VitalSign i Threshold amb FK, CHECK, UNIQUE i índexs parcials. Crea un DRAFT per a cada pacient de Foundation i la constant CARDIAC/bpm. No crea preses, dispositius, mesures, alertes ni notificacions. Dates en microsegons UTC i presentació Europe/Madrid; cita inexistent pel canvi d'hora rebutjada i ambigua amb fold=0/offset visible.
+
+**Serveis i UI:** quatre passos amb progrés, desar parcialment/continuar, recuperació amb nova app/sessió, resum i enviament explícit. El pacient consulta però no edita després d'enviar. Dashboard amb pacients assignats, estats i comptador de registres pendents; detall amb revisió/correccions, visites simulades, proves/resultats/retorn, propostes i llindars. Reconfirmació de medicació després de canviar declaració o propostes. Sense prescripcions cal confirmar explícitament que no cal tractament. Validació atòmica només amb dades completes/revisades, medicació confirmada, última visita completada i configuració cardíaca vàlida; activa propostes i vigència, mai monitoratge. Les correccions aprovades conserven estat, aprovador/instant, visites i revisions actives.
+
+| RF / CA | Estat en aquesta fase | Evidència real |
+| --- | --- | --- |
+| RF-M1-01 / CA-M1-01 | Complet | `test_four_steps_partial_save_new_session_and_submission`: esborrany parcial, nova instància, validació dels passos, resum i cap aprovació prematura. |
+| RF-M1-02 / CA-M1-02 | Complet | Mateix test i `test_incomplete_or_conflicting_submission_changes_nothing`: declaracions/visita/confirmació, un sol enviament/visita i bloqueig del pacient. |
+| RF-M1-03 / CA-M1-03 | Complet | `test_tests_flow_new_request_clears_old_results_and_preserves_visits` i `test_http_tests_results_proposal_corrections_and_localized_errors`: motiu/resultats obligatoris, petició nova sense reaprofitar resultats antics, visita addicional i retorn idempotent. |
+| RF-M1-04 / CA-M1-04 | Complet | `test_each_validation_prerequisite_is_required`, `test_validation_atomic_activation_retry_and_patient_readonly`, `test_approval_rollback_after_flush`: prerequisits individuals, activació amb i sense tractament, reintents i rollback després d'escriure SQL. |
+| RF-M1-05 / CA-M1-05 | Cobert en l'abast de fase 2 | `test_medical_updates_after_approval_keep_state_and_effective_revisions`: correccions aprovades, estat, visites i revisions preservats; pacient denegat. Preservació d'historials de preses/mesures/alertes es revalidarà quan existeixin a fases 3/4. |
+| RF-M4-01 / CA-M4-01 | Nucli cardíac mèdic complet | `test_medical_rules`, `test_clinical_database_constraints`, `test_doctor_dashboard_http_actions_errors_and_cross_access`: interval finit/positiu, mínim < màxim, risc i unitat derivada de CARDIAC/bpm, destinatari MEDICAL implícit. Variants externes S sense operacions disponibles. |
+| RF-M0-02 / CA-M0-02 | Ampliat als recursos de fase 2 | `test_all_doctor_commands_check_assignment`, `test_own_record_permissions_and_invalid_transitions` i tests HTTP: lectures/escriptures, ids aliens/inexistents, rols i CSRF. Recursos futurs encara pendents. |
+| RF-M3-01/02 i RF-M5-01/02 | Parcials segons ROADMAP | Propostes/dosis/horaris, vigència inicial, consulta aprovada, dashboard/detall operatius; preses, canvis de tractament actiu, monitoratge i alertes pendents. RF-M0-04 continua parcial fins a aquests fluxos. |
+
+**Migracions i demo verificades:** tests independents amb `upgrade()` des de zero i des de Foundation amb perfils editats, hashes i assignació: dades conservades, DRAFT afegit, upgrade repetit sense duplicats, `foreign_key_check` buit i `check()` sense divergències. Aplicat també a `instance/seniorlife.sqlite`: **0 comptes nous**, els quatre comptes/perfils/hashes/assignacions anteriors comparats i conservats; **dos DRAFT**, sense visites ni aprovacions fabricades. En una base nova el seed prepara A DRAFT i B VALIDATED amb tractament fictici; un registre ja existent mai se substitueix ni s'avança. Els dos pacients continuen sense consentiment i amb monitoratge desactivat.
+
+**Comprovacions finals reals**, totes amb `.\.venv\Scripts\python.exe` des de l'arrel:
+
+- `-m pytest --cov=src/app --cov-report=term-missing -q --tb=short`: **100 passed**, **97%** (1123 instruccions, 30 no cobertes), **76,52 s**. Inclou tota la suite anterior i els tests mèdics; `test_clinical_unique_indexes_and_incomplete_prescription_block_approval` comprova unicitat de registre/horaris/propostes/llindars/visita pendent i rebutja prescripció sense horaris malgrat el flag de revisió.
+- `-m ruff check .`: **All checks passed**. `-m ruff format --check .`: **58 files already formatted**. També s'ha executat el formatador sobre els fitxers nous.
+- `-m pip check`: **No broken requirements found**. Cap dependència afegida i cap nou entorn virtual.
+- Migració i `db check` executats realment sobre la demo i dins dels tests de base buida/Foundation: **No new upgrade operations detected**, FK coherents i dades prèvies preservades.
+- HTTP real al servidor **5001** amb els quatre comptes: login → inici actualitzat → perfil → Salut/passos o dashboard mèdic amb només el pacient assignat → logout. No s'han modificat els esborranys locals per a aquesta comprovació.
+- `git diff --check`: sense errors d'espais. `.venv`, `instance/seniorlife.sqlite`, `tmp` i cobertura comprovats com a exclosos de Git. Cap commit/push.
+
+**Avís no fatal pendent:** la suite emet un `ResourceWarning: unclosed database` d'una connexió sqlite3, amb localització variable durant la recollida de memòria. Una passada addicional amb tracemalloc també el reprodueix; la causa concreta no s'ha resolt. No s'ha suprimit l'avís ni s'ha canviat el resultat dels tests: totes les proves passen. Queda registrat per revisar a Quality & delivery, sense atribuir-li una causa no demostrada ni afirmar absència de fuites.
+
+**Revisió visual de l'agent:** Brave mitjançant Computer Use permet ara llegir l'URL local. Observats al navegador Inici/Salut i els quatre passos, W14 i detall amb revisió, propostes/horaris i llindars, amb finestra ampla i restaurada i zoom preexistent del 67%. Es reutilitzen paleta, sistema tipogràfic i components de Foundation. S'ha corregit una regla que ocultava l'estat del registre en amplades reduïdes i s'ha permès embolcallar l'enllaç llarg del perfil. Les dades d'estats avançats s'han preparat en una base temporal independent i el seu servidor 5002 s'ha aturat després de la comprovació. **L'usuari ha aturat Computer Use amb Escape**: no s'ha reprès l'automatització. La comprovació exhaustiva en tauleta/mòbil, focus/teclat i la revisió humana de fase 2 queden pendents; no es declara auditoria WCAG ni aprovació humana.
+
+**Arrencada de revisió:** servidor de fase 2 a `http://127.0.0.1:5001`, debug desactivat. El servidor antic de Foundation ocupa 5000; es conserva i no s'ha aturat. Ordres i recorregut reproduïbles al README. La revisió humana de fase 2 continua pendent.
+
+**Resultat i límit:** fase 2 implementada i verificació automàtica superada; preparada per a revisió humana amb les limitacions anteriors explícites. RF-M1-05 es revalidarà sobre els historials futurs i els RF parcials M0/M3/M5 continuen limitats a aquesta fase. No hi ha preses, ingesta de mesures, wearable ni alertes; no s'ha iniciat fase 3. Es mantenen les limitacions acadèmiques de P11 i commitment documentades a §10.1.
+
+### 10.3 Evidències de Medication i reorientació de producte — 05/12/2026
+
+**Aprovació i abast:** l'equip comunica que ha provat manualment la fase 2, que funciona correctament i que la qualitat visual general és satisfactòria. Queda registrada aquesta aprovació funcional humana; els «pendents» de §10.2 descriuen el tancament original del dia anterior. L'equip autoritza fase 3 i una reorientació de la presentació: SeniorLife acompanya el dia a dia de persones grans; el pacient necessita simplicitat i el metge una àrea professional diferenciada. No s'atribueix a l'aprovació cap auditoria d'accessibilitat ni cap prova de dispositius no comunicada.
+
+**Implementació:** es reutilitzen Prescription, PrescriptionRevision, MedicationSchedule i els serveis de fase 2. La migració incremental `83f2d10a7c61` només afegeix MedicationIntake amb unicitat de prescripció/data/minut, FK compostes a revisió/horari i CHECK de resultat/instant. Modificar tanca una revisió i n'obre una altra; retirar conserva revisions i preses vençudes. Repetir el mateix contingut normalitzat no crea revisió i repetir retirada conserva l'instant. La vigència `(valid_from,valid_until]` preserva la presa exactament a l'hora del canvi, també si mai s'havia registrat. No s'afegeixen preses retroactives, processos periòdics ni escriptures en GET.
+
+**Interfície:** es mantenen paleta, tipografia, components i sis entrades del pacient. «El teu dia» mostra progrés, preses vençudes pendents i la pròxima presa real. W7 presenta llista amb hora/nom/dosi, «Ja l'he pres», confirmació, «Desfer marca», preses futures sense botó, progrés diari i pròximes 24 hores amb canvi de dia. Tractament complet desplegable. Salut conserva el tractament com a consulta secundària i el registre validat com a desplegable accessible des del perfil; ja no mostra llindars ni risc clínic. Es conserven els quatre passos i les validacions, amb textos més curts. L'inici mèdic presenta pacients assignats, pendents, accés als tractaments i avisos «Pròximament»; el detall permet modificar/retirar i consultar revisions.
+
+| RF / CA | Estat i evidència real |
+| --- | --- |
+| RF-M3-01/02 · CA-M3-01/02 | Complets: tests de propostes previs preservats; `test_proposals_never_produce_intakes`, `test_invalid_active_updates_preserve_the_entire_plan` i `test_medication_http_cross_access_and_doctor_edit_retry`: activació, edició, retirada, dosis finites/positives, hores diferents i errors sense canvis. |
+| RF-M3-03 · CA-M3-03 | Complet: `test_mark_unmark_idempotent_and_persistent_in_new_app`, `test_intake_permissions_dates_and_tampering`, `test_patient_http_checklist_csrf_home_reminders_and_secondary_record` i `test_intake_database_constraints`: persistència entre apps, estat desitjat, instant preservat, unicitat, permisos i CSRF. |
+| RF-M3-04 · CA-M3-04 | Complet: `test_midday_change_withdrawal_preserves_untouched_and_taken_history` en ambdues variants, `test_creation_and_update_exactly_at_dose_no_retroactive_or_duplicate`, `test_daily_next_day_and_reads_never_write` i `test_upcoming_24h_endpoint_is_inclusive_and_now_is_excluded`: vençudes marcades/no marcades, retirades, revisions al mateix instant, cap retroactivitat, ordre i límit inclusiu a 24 h. |
+| RF-M1-05 · CA-M1-05 | Revalidat sobre preses/revisions a `test_medical_corrections_after_approval_leave_intakes_and_revisions`; es mantenen els tests anteriors. Mesures/alertes continuen pendents de fase 4. |
+| RF-M0-02/04 i RF-M5-02 | Permisos/navegació ampliats als recursos M3, tant servei com HTTP, inclosa ruta de pacient manipulada i retirada repetida; `test_active_management_assignment_and_rollback` comprova rollback després de flush. RF de Salut completa i M5 encara parcials fins al monitoratge/alertes. |
+
+**Comprovacions executades** amb `.\.venv\Scripts\python.exe`, Python **3.13.14**, sense dependències noves:
+
+- Suite prèvia abans d'ampliar: **100 passed**. Suite final `-m pytest --cov=src/app --cov-report=term-missing -q --tb=short`: **124 passed**, **98%** (1285 instruccions, 32 no cobertes), **215,28 s**. Inclou totes les fases anteriors i 24 casos nous. Un primer recorregut complet va detectar la consulta de tractament absent a Salut; s'ha restaurat com a desplegable i el test original es manté.
+- `-m ruff check .`: **All checks passed**. `-m ruff format --check .`: **63 files already formatted**; formatador executat. `-m pip check`: **No broken requirements found**.
+- Migracions provades des de zero, Foundation i fase 2; `test_phase3_upgrade_preserves_entire_phase2_database` compara totes les files prèvies, reexecuta upgrade, comprova FK i `db check` sense divergències. Aplicat també a la base local: **4 comptes, 2 pacients, 2 DRAFT i totes les altres files prèvies preservades**, cap compte nou ni presa fabricada. `foreign_key_check` buit i **No new upgrade operations detected**.
+- Horaris Europe/Madrid i dues proves DST de medicació: s'omet l'hora inexistent de primavera; la de tardor usa una sola primera ocurrència. La bateria exhaustiva DST/concurrència de Quality & delivery continua fora d'aquesta iteració. Les restriccions de duplicats i rollback s'han provat amb SQLite real; es manté la resposta 503 amb rollback per bloqueig de la DB.
+- HTTP real als ports **5001 i 5003**, amb els quatre comptes a cadascun: login → inici per rol → perfil → Salut/Medicació o àrea mèdica → Avisos → recursos locals 200 → logout. S'ha identificat i aturat exclusivament l'antic `tmp.run_review` de fase 2 que encara responia a 5001; el servidor nou ja respon amb «El teu dia». El servidor preexistent de 5002 no s'ha modificat.
+
+**Avís preexistent:** es continua reproduint un `ResourceWarning: unclosed database` de sqlite3, amb localització variable, també en aquesta suite. No s'ha suprimit ni s'afirma resolt; queda pendent de Quality & delivery.
+
+**Revisió visual real i límit:** Brave, zoom **100%**, inici del pacient, recordatoris reals, pantalla de medicació i registre d'una presa fictícia amb progrés **0/2 → 1/2** i aparició de «Desfer marca». Observació ampla i parcial en finestra estreta. El navegador no disposava de connector; s'ha usat Computer Use. **L'usuari ha aturat Computer Use amb Escape** i no s'ha reprès. No s'ha completat la comprovació visual de desmarcar, del detall mèdic, de totes les amplades ni del teclat; aquests fluxos sí tenen tests HTTP. No es declara auditoria WCAG ni aprovació humana de fase 3.
+
+**Disponible per a revisió:** `http://127.0.0.1:5001` usa la base local preservada. `python -m scripts.run_medication_demo` prepara i serveix `http://127.0.0.1:5003`, amb base **separada** `instance/medication-review.sqlite`, cookie pròpia i dades fictícies inicials d'ahir; el funcionament usa el rellotge real. No substitueix ni avança els registres de la base principal. B té tractament aprovat 08:00/20:00; A permet repetir el registre inicial. En la revisió visual s'ha deixat registrada la presa de B de les 08:00. El seed conserva els resultats en reiniciar. Ordres i recorregut al README.
+
+**Tancament d'abast:** fase 3 implementada i comprovacions automàtiques superades, pendent d'aprovació humana. Sense pantalla d'historial antic S, notificacions externes ni recordatoris en segon pla. Fase 4, Activitats i branca social no iniciades. AGENTS/SPEC documenten breument la diferenciació d'experiències. Cap commit/push ni canvi als originals o releases. Es mantenen les limitacions acadèmiques ja documentades.
+
+### 10.4 Ajustos autoritzats després de Medication — 05/12/2026
+
+**Revisió humana:** l'equip comunica una revisió visual i funcional satisfactòria de fase 3 i confirma que l'experiència simplificada del pacient encaixa amb SeniorLife. Els pendents de §10.3 són l'estat històric anterior a aquesta aprovació. S'autoritzen exclusivament targetes actives clicables i sol·licitud/programació senzilla de visites; fase 4 no iniciada.
+
+**Resultat:** Salut i Medicació són enllaços sobre tota la targeta, amb nom accessible, fletxa, hover/focus, sense controls niats ni «Disponible/Obrir…». Les quatre pendents conserven «Pròximament». Salut incorpora «Parlar amb el meu metge», quatre motius de selecció única, dues modalitats, nota opcional i confirmació amb avís de servei no urgent. El metge assignat consulta les pendents i programa una data/hora futura amb resposta opcional; el pacient veu la confirmació a Salut.
+
+**Persistència:** MedicalVisit ampliat amb migració `91c4e6b28a30`, sense nova taula d'agenda. Les visites sol·licitades no participen en la validació inicial. Comparades totes les columnes i files prèvies de les dues bases locals abans/després d'upgrade i seed: comptes, perfils, assignacions, registres, visita inicial, tractament i presa existents preservats; cap compte nou. `foreign_key_check` buit i `db check` sense divergències. Tests històrics de migració usen SQL independent de les columnes ORM noves i continuen comparant totes les dades originals.
+
+**Verificació del flux:** `tests/integration/test_visit_requests.py` cobreix motius/modalitats, permisos i URL/ids manipulats, CSRF, XSS, formats/longituds, dates futures i DST, persistència entre aplicacions, reintents idèntics, rollback després de flush, coherència de DB i independència dels quatre estats del registre. La prova d'aprovació confirma que una visita sol·licitada no substitueix la inicial. L'assert del dashboard buit s'amplia amb `visit_requests=[]`, sense retirar les comprovacions anteriors. El test de targetes comprova enllaços semàntics, sis entrades i absència de controls niats.
+
+**Comprovacions finals:** `.venv\Scripts\python.exe -m pytest --cov=src/app --cov-report=term-missing -q --tb=short`: **143 passed**, **98%** (1440 instruccions, 35 no cobertes), **240,73 s**; inclou els 124 casos anteriors i 19 de nous. Ruff: **All checks passed**; format: **70 files already formatted**; pip check: **No broken requirements found**. `git diff --check` sense errors d'espais. Es continua reproduint l'avís preexistent `ResourceWarning: unclosed database` de sqlite3; no s'ha suprimit ni s'afirma resolt.
+
+**Demo:** únic servidor de SeniorLife al port **5000**, amb la base de revisió preservada. HTTP real comprovat: petició B → programació pel metge B → resposta visible al pacient B, aïllament dels comptes A i logout. Es deixa una visita fictícia confirmada i una petició pendent de medicació presencial per a revisió humana. El README conserva només l'arrencada breu i les credencials, amb el port actualitzat. Revisió visual dels nous ajustos a càrrec de l'equip; no s'ha reprès l'automatització del navegador.
+
+**Límit:** sense calendari avançat, disponibilitat, reserves automàtiques, reprogramació, diagnòstics ni videotrucades reals. Sol·licitar o programar no modifica registre, consentiment, monitoratge ni medicació. Sense commits/push ni canvis als originals.
+
+### 10.5 Monitoring & alerts — 05/12/2026
+
+**Autorització:** revisió humana satisfactòria de la versió anterior (simplificació,
+medicació, targetes i visites). Fase 4 autoritzada i implementada; l’aprovació
+humana d’aquesta nova fase continua pendent.
+
+**Resultat:** rellotge simulat, consentiment amb historial i activació explícita,
+connexió/desconnexió, mesures cardíaques persistents, llindars personalitzats,
+Simple Factory MEDICAL i Strategy interna. Mesura/alerta/notificació es desen
+atòmicament; reintents idèntics no dupliquen i els conflictius fallen. Cap
+reconnexió ni concessió de permís reactiva el seguiment. Salut mostra última
+mesura simulada, historial secundari i privacitat; el detall mèdic concentra
+configuració, demostració i revisió. Avisos agrega medicació, visites i salut
+amb targetes enllaçables i una macro reutilitzable per a categories futures.
+
+**Traçabilitat:** `tests/integration/test_monitoring.py` cobreix RF-M2-01–03,
+RF-M4-01–03 i RF-M5-01–02: tots els prerequisits, permisos entre rols/pacients,
+retirada/reconnexió, valors i dates invàlids, extrems inclusius, snapshots,
+UUID coincident/conflictiu, rollback després de flush, revisió idempotent,
+CSRF, XSS, lectura sense escriptura, agregació d’avisos i persistència entre
+aplicacions. Inclou el recorregut d’un pacient des de DRAFT fins a alerta
+revisada i presa de medicació. `tests/unit/test_simulator.py` cobreix intervals
+numèrics extrems i simulació no disponible. Els tests previs es conserven;
+els de migració enumeren les taules físiques històriques, sense dependre de
+models nous que encara no existien en aquella revisió.
+
+**Migració i preservació:** `405236cb17e5` aplicada a les dues bases locals,
+amb còpies de seguretat i comparació de totes les files i columnes prèvies.
+Només s’afegeixen taules i rellotges, sense consentiment ni mesures fabricades.
+Upgrade idempotent, `foreign_key_check` buit i `db check` sense divergències.
+Un reinici real preserva totes les files, incloses mesures, alertes i avisos.
+
+**Connexions SQLite:** la traça va identificar el carregador compartit de
+Flask-Login capturant l’última aplicació creada. Peticions de la primera podien
+reobrir el pool ja tancat de la segona. Ara usa `current_app`; una prova amb
+dues bases diferents verifica l’aïllament. Les quatre proves de reproducció
+passen sense avisos ni connexions pendents de tancar. També es tanquen les
+respostes de recursos estàtics als tests. No se suprimeixen avisos.
+
+**Comprovació completa:** `pytest --cov=src/app --cov-report=term-missing -q
+--tb=short`, amb avisos de recursos activats i traça d’obertura/tancament:
+**175 passed**, **97%** (1838 instruccions, 47 no cobertes), **328,49 s**.
+Cap avís de recursos ni connexió pendent a la traça. Ruff: **All checks passed**;
+format: **86 files already formatted**; pip check: **No broken requirements
+found**; `git diff --check` sense errors. Cap dependència nova. La repetició
+completa es justifica per la correcció del carregador i els nous tests d’aïllament.
+
+**Demo:** única instància al port 5000. HTTP real amb els quatre comptes:
+consentiment i activació del pacient B, simulació normal/anòmala, reintent,
+revisió, retirada i desconnexió amb bloqueig, reactivació explícita, avisos,
+aïllament i logout. Es deixen tres mesures simulades i dues alertes (una
+revisada i una pendent). Les visites i la presa anteriors es conserven.
+El seed no concedeix permís: el de B s’ha exercit amb el seu compte fictici
+al recorregut HTTP. Després del reinici, lectures HTTP i comparació completa
+de la base tornen a confirmar persistència i aïllament.
+
+**Revisió visual i límits:** Brave en pantalla ampla: inici amb sis targetes i
+Salut amb rellotge/estat buit, coherents amb l’estil aprovat. L’usuari ha aturat
+Computer Use amb Escape i no s’ha reprès. Mesures poblades, historial, detall
+mèdic, Avisos, amplades petites i teclat queden per a revisió visual humana;
+els fluxos funcionals tenen proves HTTP. Sense auditoria WCAG. Constants
+secundàries, canals externs i clau temporal pendents. Sense ECG, dispositius
+físics, processos de fons ni comunicacions reals. README reduït a arrencada,
+comptes i enllaços. Sense commits/push, Activitats ni fase de revisió final.

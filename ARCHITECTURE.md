@@ -1,6 +1,15 @@
 # SeniorLife — Arquitectura proposada de la V1
 
-Planificació tècnica del 04/12/2026. **No descriu codi implementat.** Es basa en els 25 requisits i les prioritats de [SPEC.md](SPEC.md), i en les normes d'[AGENTS.md](AGENTS.md). Les referències P4–P10 són les identificades a SPEC; s'han revisat especialment P8/P9, P7 i les pantalles mèdiques P10. Es conserva l'organització documental del [README](README.md).
+**Fase 4 autoritzada (05/12/2026):** s'implementa el nucli cardíac de §5.2 i §6,
+amb les adaptacions de P9 ja acordades: mesura escalar, un dispositiu simulat per
+pacient, Simple Factory d'alerta MEDICAL i una Strategy interna sense xarxa.
+ConsentEvent, IoTDevice, Measurement, Alert i Notification s'afegeixen incrementalment;
+no es reescriuen les dades anteriors. Les constants secundàries i les variants
+externes/claus temporals queden pendents. Avisos agrega les dades de medicació,
+visites i salut en lectura; una macro de targeta permet afegir categories futures,
+sense motor genèric ni processos de fons.
+
+Disseny tècnic aprovat del 04/12/2026. **Les seccions 1–11 són el disseny de tota la V1; l'estat implementat i les ampliacions s'aclareixen a §12 i ROADMAP.** Es basa en els 25 requisits i les prioritats de [SPEC.md](SPEC.md), i en les normes d'[AGENTS.md](AGENTS.md). Les referències P4–P10 són les identificades a SPEC; s'han revisat especialment P8/P9, P7 i les pantalles mèdiques P10.
 
 `Projecte_EP_2627.pdf` continua absent. L'equip indica en la petició actual que P11 exigeix contractes/interfícies: aquest document els especifica, sense donar per verificada la resta de la rúbrica. I significa imprescindible; S, secundari. Les variants S es preveuen però no bloquegen el nucli ni es consideren completades per haver-les dissenyat.
 
@@ -115,7 +124,7 @@ Cada taula té `id: Integer PRIMARY KEY` generat automàticament per SQLite; no 
 | Patient / I | Perfil de pacient i assignació: `user_id:FK User`, `doctor_id:FK User`, `consent_granted:Bool=false`, `monitoring_active:Bool=false`. | UQ(user_id); CHECK(user_id != doctor_id); CHECK(monitoring_active=0 OR consent_granted=1). Servei/seed exigeixen rols PATIENT i DOCTOR respectivament. User pacient 1 ↔ 1 Patient; metge 1 → 0..* Patient. |
 | ConsentEvent / I | Constància específica de consentiment: `patient_id:FK Patient`, `action:Enum(GRANTED,WITHDRAWN)`, `occurred_at:U`. | Patient 1 → 0..* esdeveniments immutables. Només s'afegeix quan canvia el consentiment, juntament amb l'actualització de Patient; no és un registre genèric d'esdeveniments. |
 | MedicalRecord / I | Registre únic: `patient_id:FK Patient`, `status:RecordStatus`, `diseases:T?`, `no_known_diseases:Bool=false`, `symptoms:T?`, `notes:T?`, `declared_medication:T?`, `no_medication:Bool=false`, `planned_visit_at:U?`, `data_reviewed:Bool=false`, `medication_reviewed:Bool=false`, `tests_request:T?`, `tests_results:T?`, `submitted_at:U?`, `validated_at:U?`, `validated_by_id:FK User?`. | UQ(patient_id). Els nullable permeten DRAFT. CHECK de coherència de submitted_at i validated_at segons estat, i de parella validated_at/validated_by_id. Servei exigeix declaracions completes en enviar, resultats per sortir de PENDING_TESTS i prerequisits de SPEC per validar. Medicació declarada és text, no un catàleg ni prescripció. |
-| MedicalVisit / I | Visita simulada: `record_id:FK MedicalRecord`, `doctor_id:FK User`, `scheduled_at:U`, `status:Enum(SCHEDULED,COMPLETED)`, `completed_at:U?`, `is_simulated:Bool=true`. | Registre 1 → 0..* visites; cada visita té un metge assignat. CHECK(is_simulated=1) i correspondència estat/completed_at. Índex únic parcial sobre record_id quan status=SCHEDULED: una visita pendent com a màxim. No es duplica en reenviar el registre. |
+| MedicalVisit / I + ampliació autoritzada | Visita inicial o sol·licitada: `record_id:FK MedicalRecord`, `doctor_id:FK User`, `purpose:INITIAL/FOLLOW_UP`, `scheduled_at:U?`, `status:REQUESTED/SCHEDULED/COMPLETED`, `completed_at:U?`, `is_simulated:Bool=true`. Peticions: `reason:S(12)?`, `modality:VIDEO/IN_PERSON`, `request_note:T?`, `response_note:T?`, `requested_at:U?`. | Registre 1 → 0..* visites; metge assignat. CHECK de coherència d'estat, data, motiu i finalitat. Índex únic parcial de visita SCHEDULED per registre només per INITIAL; les peticions són independents. Detall i migració a §12. |
 | IoTDevice / I | Wearable de demostració: `patient_id:FK Patient`, `serial:S(80)`, `name:S(120)`, `connection_status:Enum(CONNECTED,DISCONNECTED)`. | UQ(patient_id), UQ(serial). Patient 1 → 0..1 dispositiu; el seed en proporciona un a cada pacient. La desconnexió posa monitoring_active=false en la mateixa transacció. |
 | VitalSign / I + dades S | Catàleg mínim immutable: `code:S(32)`, `unit:S(16)`, `integer_only:Bool`, `domain_min:R?`, `domain_max:R?`. | UQ(code), UQ(id,unit) per a FK composta de mesures. CARDIAC/bpm és I; TEMPERATURE/°C, OXYGEN/%, STEPS/passos i SLEEP/minuts són S. Dominis exactes segons SPEC, inclòs límit cardíac estrictament positiu al servei. |
 | Threshold / I + opcions S | Configuració vigent: `patient_id:FK Patient`, `vital_sign_id:FK VitalSign`, `minimum:R`, `maximum:R`, `risk:Enum(LOW,MEDIUM,HIGH)`, `notify_caregiver:Bool=false`, `notify_emergency:Bool=false`. | UQ(patient_id,vital_sign_id); CHECK(minimum < maximum); CHECK(notify_emergency=0 OR risk='HIGH'). Unitats derivades de VitalSign, no duplicades. MEDICAL implícit sempre; dues opcions externes S. Domini i finitud al servei. |
@@ -415,3 +424,51 @@ El recorregut d'acceptació és el de SPEC: esborrany → enviament → revisió
 **Pendent de contrast:** enunciat/rúbrica P11 i còpia de compromís amb rols d'equip divergents. La discrepància de telèfon P8/SPEC queda resolta amb l'ajust aprovat: obligatori per al metge i opcional per al pacient. La política DST anterior queda aprovada per a la demostració i no canvia els horaris diaris de SPEC. Les versions de dependències i el comportament del runtime SQLite s'han de provar en implementar. No es dona per executat cap test o patró.
 
 La fase actual acaba amb aquest document. No s'ha creat l'arbre previst, codi, entorn virtual ni `ROADMAP.md`, i no s'han modificat `AGENTS.md`, `SPEC.md` o els originals.
+
+## 12. Estat implementat fins a Medical workflow
+
+**Extensió autoritzada de visites (05/12/2026):** es reutilitza MedicalVisit, amb `purpose=INITIAL/FOLLOW_UP`, `reason`, `modality=VIDEO/IN_PERSON`, `request_note`, `response_note`, `requested_at` i estat addicional `REQUESTED`; `scheduled_at` és nullable només mentre es demana hora. La migració incremental `91c4e6b28a30` conserva totes les visites anteriors com INITIAL/VIDEO. L'índex d'una visita SCHEDULED per registre queda limitat a INITIAL: les consultes de prerequisits i les operacions del registre també filtren INITIAL. VisitService gestiona petició i programació amb permisos i transacció única; les consultes retornen dades materialitzades. No s'afegeix cap subsistema d'agenda ni cap canvi de registre/monitoratge. Les FK record_id/doctor_id vinculen la petició al pacient del registre i al metge assignat. El Blueprint visits ofereix GET/POST `/health/visit-request` per al propietari i GET/POST `/medical/visit-requests/<id>/schedule` per al metge assignat; els POST correctes fan 303 i tots tenen CSRF.
+
+Actualització del 04/12/2026: Foundation aprovada i fase 2 implementada segons el disseny existent; evidències i límits a ROADMAP §10.2. No es redissenya l'arquitectura. M0/M1 i els prerequisits de medicació/llindars són executables; M2/M3/M4 complets i els patrons de simulació/alertes continuen sent disseny de fases posteriors.
+
+- Migració `d77ba74eb6a0` amb les set taules de fase 2 i DRAFT per als pacients de Foundation; cap alteració de dades de compte ni d'assignació. BigInteger físic per a UTCInstant, CHECK i índexs parcials revisats.
+- `interfaces/medical.py` conté RecordData, ReviewData, PrescriptionData i ThresholdData. `ReviewData.no_treatment` és una confirmació explícita d'entrada, no un nou flag desconnectat: el servei només confirma absència si no hi ha propostes/tractament vigent; medication_reviewed persisteix la revisió i es revoca quan canvien declaració o propostes. No s'afegeix cap entitat UML nova respecte al disseny aprovat.
+- Els comandos de MedicalRecordService i configuració retornen `None` després del commit; `MedicationService.create` retorna l'id. QueryService prepara diccionaris amb valors i llistes ja materialitzats, sense ORM lazy. És una concreció lleugera de les signatures orientatives de §7, sense abstraccions noves.
+- `controllers/medical.py` agrupa operacions sota `/medical/patients/<patient_id>/...`; la visita i la proposta també inclouen el pacient a la URL. Es comprova que el recurs pertany al pacient de la ruta i el servei torna a comprovar rol/assignació sobre la FK real. Els controladors no implementen transicions.
+- S'implementa edició/descart de propostes; les revisions efectives són immutables. Crear tractament nou amb registre VALIDATED l'activa immediatament. Canviar/retirar tractament actiu i les preses queden per a fase 3. No existeixen endpoints d'activació, ingesta, wearable o generació d'alertes.
+- Llindars limitats a CARDIAC/bpm, risc LOW/MEDIUM/HIGH i destinatari MEDICAL implícit; els flags externs del model resten falsos. Les opcions S no tenen controls operatius. Aprovar no escriu consentiment ni activa monitoratge.
+- Els quatre passos i el detall mèdic reutilitzen Foundation. S'afegeixen només regles CSS locals de flux mèdic; es conserva paleta, tipografia, recursos locals i navegació. El seed respecta registres existents; B VALIDATED només es prepara quan manca el seu registre en una base nova.
+
+### Ampliació de Medication — 05/12/2026
+
+S'implementa §5.3 sense canviar-ne el model: migració `83f2d10a7c61`, `MedicationIntake` amb les dues FK compostes, unicitat lògica i CHECK de resultat/instant. `MedicationService.update/withdraw` gestionen tractaments vigents; es conserven els contractes `update_proposal/withdraw_proposal` de fase 2. `occurrences` reconstrueix períodes autoritzats sense escriure i `daily_view` prepara avui, progrés i `(now,now+24h]`; no hi ha pantalla d'historial S. `set_intake` fixa l'estat desitjat, retorna `None` després del commit i conserva l'instant en reintents iguals. Els bloquejos SQLite continuen retornant 503 amb rollback; cap procés en segon pla.
+
+El Blueprint medication proporciona GET `/medication` i POST `/medication/<prescription_id>/intakes`. Les rutes mèdiques existents incorporen edició/retirada activa i historial de revisions; una retirada repetida continua autoritzada encara que ja no aparegui al tractament vigent. La UI quotidiana i la professional comparteixen paleta i components, amb inicis diferenciats segons SPEC. M2/alertes i els seus patrons continuen pendents de fase 4.
+
+### Ampliació de Monitoring & alerts — 05/12/2026
+
+Migració `405236cb17e5`: ConsentEvent, IoTDevice, Measurement, Alert i Notification,
+amb FK, unicitat i CHECK. Prepara un rellotge simulat per pacient existent sense
+modificar consentiment/activació ni fabricar mesures. Seed idempotent preservat.
+
+`MonitoringService` centralitza permís, activació i connexió. `MeasurementService`
+revalida permisos i guardes també en reintents, conserva l’esdeveniment original,
+rebutja UUID conflictiu i desa mesura/alerta/notificació en una sola transacció.
+Un IntegrityError només permet recuperar l’esdeveniment si existeix i coincideix;
+els bloquejos SQLite continuen provocant rollback i 503. `ManualWearableSimulator`
+implementa el Protocol WearableSimulator; AlertFactory és una Simple Factory
+MEDICAL i InAppNotificationStrategy implementa NotificationStrategy, sense I/O.
+Els llindars històrics són snapshots i els extrems són inclusius. Les úniques
+mutacions d’una alerta existent són els camps de revisió mèdica idempotent.
+
+Es concreten les rutes agrupant connexió i simulació sota el pacient autoritzat:
+POST `/medical/patients/<patient_id>/connection` i `/simulate`, POST
+`/medical/alerts/<alert_id>/review`; consentiment/activació a `/health/consent` i
+`/health/monitoring`, historial a `/health/history`. Els formularis transmeten
+l’estat desitjat i l’UUID; el servidor deriva dispositiu i constant del pacient.
+Sense endpoint d’ingesta externa. Les lectures materialitzen dades sense ORM lazy.
+
+Avisos agrega MedicationService.daily_view i les consultes autoritzades de visites
+i alertes. La macro `components/notices.html` rep icona, títol, descripció, data i
+enllaç: permet una futura categoria d’activitats sense crear ara dades ni serveis
+socials. No s’implementen constants secundàries, canals externs o clau temporal.

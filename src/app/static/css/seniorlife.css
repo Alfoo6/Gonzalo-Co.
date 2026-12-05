@@ -361,6 +361,10 @@ button,a,input,summary {
   min-height:178px;
 }
 
+a.module-card { display:block; color:var(--ink); text-decoration:none; }
+.module-active:hover,.module-active:focus-visible { background:var(--mint); border-color:var(--green); box-shadow:0 3px 12px #246b5b14; }
+.module-arrow { color:var(--green); display:inline-flex; }
+
 .module-top {
   display:flex;
   align-items:center;
@@ -1002,5 +1006,107 @@ button,a,input,summary {
   .btn,a {
     transition:background-color .15s ease,border-color .15s ease;
   }
+}
+
+/* Medical workflow reuses Foundation panels, colours, controls and spacing. */
+.workflow-panel { padding:32px; margin:24px 0; scroll-margin-top:24px; }
+.workflow-panel h2 { margin-bottom:18px; }
+.workflow-panel h3 { font-size:1.15rem; }
+.workflow-panel .section-heading { flex-wrap:wrap; }
+.workflow-panel .section-heading>span { display:inline-flex; }
+.profile-panel>.text-link { white-space:normal; }
+.step-progress { list-style:none; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.step-progress a { display:flex; align-items:center; gap:10px; height:100%; min-height:64px; padding:12px; border:1px solid var(--line); border-radius:12px; text-decoration:none; background:#fff; }
+.step-progress a[aria-current] { background:var(--green); color:#fff; border-color:var(--green); }
+.step-progress a span { font-weight:700; }
+.check-field { margin:22px 0; padding:16px; background:var(--mint); border-radius:12px; }
+.check-field .form-check-input { width:26px; height:26px; margin-right:12px; border:1px solid var(--green); }
+.check-field .form-check-input:checked { background-color:var(--green); }
+.check-field label { cursor:pointer; padding:4px 0; }
+.record-summary { margin:24px 0; }
+.record-summary>div { padding:16px 0; border-bottom:1px solid var(--line); }
+.record-summary dt { font-weight:650; color:var(--green); margin-bottom:6px; }
+.record-summary dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.clinical-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.medical-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.medical-stats>.panel { padding:24px; display:flex; flex-direction:column; }
+.medical-stats strong { font-size:2rem; color:var(--green); }
+.patient-row { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px 0; border-bottom:1px solid var(--line); }
+.patient-row p { margin-bottom:0; }
+.treatment-row { padding:20px 0; border-bottom:1px solid var(--line); }
+.clinical-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.section-links { display:flex; flex-wrap:wrap; gap:12px; }
+.section-links a { display:inline-flex; align-items:center; padding:12px 18px; border:1px solid var(--line); border-radius:12px; background:#fff; min-height:52px; }
+.workflow-panel details { padding:18px 0; }
+.workflow-panel summary { font-weight:650; color:var(--green); padding:12px 0; min-height:52px; cursor:pointer; }
+.validation-list { line-height:2; }
+textarea.form-control { min-height:120px; }
+.visit-fieldset { padding:0; margin:0 0 32px; border:0; }
+.visit-fieldset legend { font-size:1.35rem; font-weight:650; margin-bottom:16px; }
+.visit-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.visit-option { position:relative; }
+.visit-radio { position:absolute; top:24px; left:20px; width:24px; height:24px; accent-color:var(--green); z-index:1; }
+.visit-choice { display:flex; align-items:flex-start; gap:16px; min-height:100%; padding:22px 22px 22px 60px; border:1px solid var(--line); border-radius:16px; background:#fff; cursor:pointer; }
+.visit-choice>span { min-width:0; }
+.visit-choice strong { display:block; }
+.visit-choice>span>span { display:block; color:var(--muted); margin-top:6px; }
+.visit-choice>svg { flex-shrink:0; margin-top:4px; color:var(--green); }
+.visit-radio:checked+.visit-choice { border-color:var(--green); background:var(--mint); box-shadow:inset 0 0 0 1px var(--green); }
+.visit-radio:focus-visible+.visit-choice { outline:3px solid #815622; outline-offset:4px; }
+.visit-choice:hover { border-color:var(--green); }
+.request-submit { min-height:56px; }
+/* Everyday medication: clear times, large actions and a quiet confirmation state. */
+.watch-heading,.measurement-row,.measurement-empty { display:flex; align-items:center; gap:20px; }
+.watch-heading p,.measurement-row p,.measurement-empty p { margin-bottom:0; }
+.measurement-card,.notice-card { display:flex; align-items:center; gap:20px; padding:24px; margin:20px 0; border:1px solid var(--line); border-radius:16px; text-decoration:none; background:var(--background); }
+.measurement-card>div,.notice-card>div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.measurement-card p,.notice-card p { margin:8px 0 0; }
+.measurement-card:hover,.notice-card:hover { border-color:var(--green); background:var(--mint); }
+.measurement-value { font-size:2.4rem; font-weight:700; color:var(--green); }
+.measurement-value span { font-size:1.2rem; font-weight:500; }
+.measurement-row,.measurement-empty { padding:24px 0; border-bottom:1px solid var(--line); }
+.alert-review { padding:24px 0; border-bottom:1px solid var(--line); }
+@media(max-width:600px) { .measurement-card,.notice-card { padding:18px; gap:12px; } .notice-card .module-icon { display:none; } .watch-heading { align-items:flex-start; } }
+.daily-panel { border-top:4px solid var(--green); }
+.day-reminders { display:grid; gap:12px; margin-bottom:18px; }
+.reminder-card { display:flex; align-items:center; gap:20px; padding:18px; background:var(--background); border:1px solid var(--line); border-radius:14px; text-decoration:none; }
+.reminder-card>span:nth-child(2) { flex:1; overflow-wrap:anywhere; }
+.intake-hour { font-size:1.5rem; font-weight:700; color:var(--green); font-variant-numeric:tabular-nums; }
+.intake-card { display:flex; align-items:center; gap:24px; padding:24px; margin:16px 0; border:1px solid var(--line); border-radius:16px; }
+.intake-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+.intake-copy h3 { margin-bottom:6px; }
+.intake-copy p { margin-bottom:8px; }
+.intake-state { display:inline-flex; align-items:center; gap:8px; font-size:1rem; }
+.intake-done { background:var(--mint); border-color:var(--green); }
+.intake-future { background:var(--background); }
+.intake-card>.field-hint { max-width:170px; margin:0; }
+.medication-progress { padding:24px 32px; display:flex; align-items:center; gap:24px; justify-content:space-between; }
+.medication-progress p { margin-bottom:0; }
+.medication-progress progress { width:220px; max-width:100%; height:18px; accent-color:var(--green); }
+.next-reminder { display:flex; align-items:center; gap:18px; padding:18px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.next-reminder p { margin:4px 0 0; }
+.next-reminder+ .text-link { margin-top:20px; }
+.medication-empty { padding:24px 0; }
+.medication-empty>svg { width:36px; height:36px; color:var(--green); margin-bottom:16px; }
+.patient-actions { display:flex; align-items:center; flex-wrap:wrap; gap:18px; }
+.stat-link { display:flex; flex-direction:column; padding:24px; text-decoration:none; }
+@media(max-width:950px) { .step-progress { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) {
+  .visit-options { grid-template-columns:1fr; }
+  .request-submit { width:100%; }
+  .workflow-panel { padding:24px; }
+  .medical-stats { grid-template-columns:1fr; gap:12px; }
+  .medical-stats>.panel { padding:18px 24px; }
+  .clinical-grid { grid-template-columns:1fr; gap:0; }
+  .patient-row { flex-direction:column; align-items:flex-start; }
+  .patient-row .btn { width:100%; }
+  .step-progress { gap:8px; font-size:.9rem; }
+  .intake-card { flex-wrap:wrap; padding:20px; gap:12px 18px; }
+  .intake-copy { flex-basis:60%; }
+  .intake-card form,.intake-card form .btn { width:100%; }
+  .intake-card>.field-hint { max-width:none; }
+  .medication-progress { flex-direction:column; align-items:flex-start; padding:24px; gap:16px; }
+  .medication-progress progress { width:100%; }
+  .reminder-card { gap:12px; padding:14px; }
 }
 

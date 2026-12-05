@@ -1,8 +1,8 @@
 {% from 'components/icons.html' import icon %}
-{% macro module(name, symbol, description, planned=false) %}
-<article class="module-card {{ 'module-planned' if planned else '' }}" aria-disabled="true">
-  <div class="module-top"><span class="module-icon">{{ icon(symbol) }}</span><span class="module-status">{{ 'Previst per a V1' if planned else 'Pròximament' }}</span></div>
+{% macro module(name, symbol, description, planned=false, href='') %}
+{% set tag = 'a' if href else 'article' %}
+<{{ tag }} class="module-card {{ 'module-planned module-active' if href else '' }}" {% if href %}href="{{ href }}" aria-label="{{ name }}"{% else %}aria-disabled="true"{% endif %}>
+  <div class="module-top"><span class="module-icon">{{ icon(symbol) }}</span>{% if href %}<span class="module-arrow" aria-hidden="true">{{ icon('arrow-right') }}</span>{% else %}<span class="module-status">Pròximament</span>{% endif %}</div>
   <h3>{{ name }}</h3><p>{{ description }}</p>
-  {% if planned %}<span class="module-foot">Encara no operatiu {{ icon('clock-3') }}</span>{% endif %}
-</article>
+</{{ tag }}>
 {% endmacro %}

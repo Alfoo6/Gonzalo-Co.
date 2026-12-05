@@ -33,6 +33,9 @@
 
 ## Interfície
 
+- SeniorLife acompanya la vida quotidiana de les persones grans. L'àrea del pacient ha de ser propera i molt senzilla: «El teu dia», recordatoris reals i preses de medicació. El registre de quatre passos és inicial; un cop validat, queda al perfil o com a consulta secundària de Salut. Presenta estats amb llenguatge natural, sense enumeracions ni configuració clínica.
+- L'àrea professional del metge té navegació pròpia centrada en pacients assignats, registres pendents, tractaments i avisos. La configuració tècnica del monitoratge futur correspon al metge; el pacient en tindrà una consulta senzilla. Conserva models, contractes i regles de negoci sense traslladar-ne tota la complexitat a la UI del pacient.
+- Activitats i la branca social continuen fora d'aquesta iteració; són ampliacions prioritàries després del nucli, amb autorització posterior. Les funcions pendents indiquen «Pròximament»; mai inventis recordatoris, cites o activitats operatives.
 - Respecta l'estructura i la navegació dels wireframes P10, amb disseny tablet-first i responsive, mode clar, tipografia del sistema i interfície íntegrament en català.
 - Paleta: principal `#246B5B`, secundari `#E0F0E9`, fons `#F7FAF9`, text `#263B40`, alertes `#B84040`.
 - Text general de 18–20 px, botons d'almenys 48 px d'altura, bon contrast, focus visible i icones sempre amb text. Mantén la navegació senzilla i consistent i mostra confirmacions i errors comprensibles.
@@ -41,6 +44,8 @@
 ## Treball i verificació
 
 - Treballa incrementalment i mantén una versió executable al final de cada fase d'implementació. Desenvolupa tests unitaris i d'integració durant cada fase, amb bases de dades aïllades.
+- Mantén només un servidor local de SeniorLife obert per a la revisió humana. Abans de canviar de demo, identifica i atura els servidors anteriors del projecte, conserva les seves bases de dades i comunica una única URL de revisió.
+- Al README, limita la demo a instruccions molt breus d'arrencada en un dispositiu nou i credencials d'exemple. No hi afegeixis rutes personals, estats dels servidors locals, guions de revisió ni ordres/resultats de proves; comunica aquests detalls al xat.
 - Verifica especialment els permisos entre rols i pacients, les validacions, els canvis d'estat, el bloqueig del monitoratge sense requisits previs i la generació d'alertes. No modifiquis ni eliminis tests només perquè passin.
 - Executa Pytest amb cobertura i les comprovacions de Ruff abans de donar una fase d'implementació per completada; revisa també les pantalles afectades. Informa dels resultats, les limitacions i les comprovacions no executades. No inventis llindars de cobertura ni ordres de projecte encara inexistents.
 - No facis commits, push ni modificacions destructives sense autorització explícita, encara que el README descrigui pushes directes a `main`. Preserva els canvis de l'usuari i limita cada iteració a la tasca autoritzada.

@@ -17,7 +17,7 @@
   <a class="brand" href="{{ url_for('core.home') if current_user.is_authenticated else url_for('auth.login') }}"><img src="{{ url_for('static', filename='brand.svg') }}" alt="" width="44" height="44"><span>Senior<span class="brand-light">Life</span></span></a>
   <div class="header-actions">
     {% if current_user.is_authenticated %}<span class="role-chip">{{ icon('stethoscope' if current_user.role == 'DOCTOR' else 'user-round') }}{{ 'Espai mèdic' if current_user.role == 'DOCTOR' else 'Espai personal' }}</span>{% endif %}
-    <details class="help"><summary>{{ icon('circle-help') }}<span>Ajuda</span></summary><div class="help-content"><strong>Un espai fàcil de fer servir</strong><p>Fes servir el menú inferior per anar a Inici, Avisos o El meu perfil.</p><p>Pots editar i desar les teves dades al perfil. Els mòduls de salut i medicació s'incorporaran més endavant.</p><p>Aquesta és una demostració amb dades fictícies.</p></div></details>
+    <details class="help"><summary>{{ icon('circle-help') }}<span>Ajuda</span></summary><div class="help-content"><strong>Un espai fàcil de fer servir</strong><p>Fes servir el menú inferior per anar a Inici, Avisos o El meu perfil.</p>{% if current_user.is_authenticated and current_user.role == 'DOCTOR' %}<p>Obre un pacient per revisar-ne el registre i gestionar-ne el tractament.</p>{% else %}<p>A Medicació pots marcar les preses d'avui. El registre inicial és a Salut i a El meu perfil.</p>{% endif %}<p>Aquesta és una demostració amb dades fictícies.</p></div></details>
   </div>
 </div></header>
 <main id="main" class="page-container" tabindex="-1">

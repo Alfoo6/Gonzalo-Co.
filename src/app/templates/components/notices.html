@@ -1,0 +1,4 @@
+{% from 'components/icons.html' import icon %}
+{% macro notice(symbol, title, description, at, href, label='') %}
+<a class="notice-card" href="{{ href }}"><span class="module-icon">{{ icon(symbol) }}</span><div><h3>{{ title }}</h3><p>{{ description }}</p><p class="field-hint">{{ at | visit_time }}{% if label %} · {{ label }}{% endif %}</p></div><span class="module-arrow">{{ icon('arrow-right') }}</span></a>
+{% endmacro %}

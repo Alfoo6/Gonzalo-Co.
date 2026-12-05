@@ -17,8 +17,18 @@ def components():
 @login_required
 def home():
     profile = components()["profile"].get(current_user.id)
-    template = "doctor_home" if profile.account.role == Role.DOCTOR else "patient_home"
-    return render_template(f"core/{template}.html", profile=profile)
+    if profile.account.role == Role.DOCTOR:
+        return render_template(
+            "core/doctor_home.html",
+            profile=profile,
+            view=components()["queries"].dashboard(current_user.id),
+        )
+    patient_id = components()["queries"].own_patient_id(current_user.id)
+    return render_template(
+        "core/patient_home.html",
+        profile=profile,
+        day=components()["medication"].daily_view(current_user.id, patient_id),
+    )
 
 
 @bp.route("/profile", methods=["GET", "POST"])
@@ -49,4 +59,18 @@ def profile():
 @bp.get("/notices")
 @login_required
 def notices():
-    return render_template("core/notices.html")
+    if current_user.role == Role.DOCTOR:
+        view = components()["queries"].dashboard(current_user.id)
+        return render_template("core/notices.html", clinical=True, alerts=view["alerts"])
+    patient_id = components()["queries"].own_patient_id(current_user.id)
+    view = components()["queries"].patient_view(current_user.id, patient_id)
+    day = components()["medication"].daily_view(current_user.id, patient_id)
+    medication = [m for m in day["items"] if m["due"] and m["status"] != "TAKEN"]
+    medication.extend(day["upcoming"])
+    return render_template(
+        "core/notices.html",
+        clinical=False,
+        alerts=view["alerts"],
+        visits=view["visit_requests"],
+        medication=medication,
+    )

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'components/form_macros.html' import field, errors, check %}
+{% from 'medical_records/summary.html' import record_summary %}
+{% macro action_form(action, label) %}<form method="post" action="{{ url_for('medical.action', patient_id=view.patient_id, action=action) }}">{{ forms.simple.hidden_tag() }}<button class="btn btn-primary">{{ label }}</button></form>{% endmacro %}
+{% block title %}{{ view.name }} · Detall mèdic{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('medical.dashboard') }}">{{ icon('arrow-left') }} Tornar als pacients</a>
+<div class="page-heading"><p class="eyebrow">DETALL MÈDIC DEL PACIENT</p><h1>{{ view.name }}</h1><span class="role-chip">{{ view.record.label }}</span></div>
+{% include 'visits/doctor_requests.html' %}
+<nav class="section-links" aria-label="Seccions mèdiques"><a href="#record">Dades mèdiques</a><a href="#visits">Visites i proves</a><a href="#treatment">Tractament</a><a href="#thresholds">Llindars</a><a href="#monitoring">Seguiment</a><a href="#alerts">Alertes</a><a href="#validation">Validació</a></nav>
+{% if failed %}<div class="notice notice-error" role="alert"><div><strong>No s'ha desat l'operació. Revisa els camps.</strong>{{ errors(forms[failed]) }}</div></div>{% endif %}
+<section class="panel workflow-panel" id="record"><h2>Dades mèdiques i revisió</h2>
+{% if view.record.status in ['PENDING_REVIEW','VALIDATED'] %}{% set f = forms['record/review'] %}
+<p>Corregeix les dades i confirma la revisió. Si canvies la medicació declarada, desa-la i torna a confirmar-ne la revisió.</p>
+<form method="post" action="{{ url_for('medical.action', patient_id=view.patient_id, action='record/review') }}" novalidate>{{ f.hidden_tag() }}{{ errors(f) }}
+{{ field(f.diseases) }}{{ check(f.no_known_diseases) }}{{ field(f.symptoms) }}{{ field(f.notes) }}{{ field(f.declared_medication) }}{{ check(f.no_medication) }}
+{{ check(f.data_reviewed) }}{{ check(f.medication_reviewed) }}{{ check(f.no_treatment) }}
+<button class="btn btn-primary mt-4">Desar revisió i correccions</button></form>
+{% else %}{{ record_summary(view) }}<p>{{ 'El pacient encara no ha enviat el registre.' if view.record.status == 'DRAFT' else 'Cal reprendre la revisió després d’incorporar els resultats.' }}</p>{% endif %}
+</section>
+<section class="panel workflow-panel" id="visits"><h2>Videoconsultes i proves</h2><p>Videoconsulta simulada: completar-la no inicia àudio ni vídeo. Es pot completar encara que la cita sigui futura.</p>
+{% for v in view.visits %}<article class="patient-row"><div><h3>Videoconsulta simulada</h3><p>{{ v.at | local_time }} · {{ 'Completada' if v.status == 'COMPLETED' else 'Programada' }}</p></div>{% if v.status == 'SCHEDULED' and view.record.status in ['PENDING_REVIEW','PENDING_TESTS'] %}<form method="post" action="{{ url_for('medical.complete_visit', patient_id=view.patient_id, visit_id=v.id) }}">{{ forms.simple.hidden_tag() }}<button class="btn btn-outline-secondary">Completar simulació</button></form>{% endif %}</article>{% else %}<p>No hi ha visites programades.</p>{% endfor %}
+{% if view.record.tests_request %}<h3>Petició de proves</h3><p class="clinical-text">{{ view.record.tests_request }}</p>{% if view.record.tests_results %}<h3>Resultats incorporats</h3><p class="clinical-text">{{ view.record.tests_results }}</p>{% endif %}{% endif %}
+{% if view.record.status == 'PENDING_REVIEW' %}{% set f = forms['record/tests'] %}<details {% if failed == 'record/tests' %}open{% endif %}><summary>Sol·licitar proves o informació addicional</summary><form method="post" action="{{ url_for('medical.action', patient_id=view.patient_id, action='record/tests') }}" novalidate>{{ f.hidden_tag() }}{{ errors(f) }}{{ field(f.tests_request, 'La petició ha de contenir un motiu o la informació que falta.') }}<button class="btn btn-outline-secondary mt-4">Sol·licitar proves</button></form></details>
+{% elif view.record.status == 'PENDING_TESTS' %}{% set f = forms['record/results'] %}<form method="post" action="{{ url_for('medical.action', patient_id=view.patient_id, action='record/results') }}" novalidate>{{ f.hidden_tag() }}{{ errors(f) }}{{ field(f.tests_results) }}{{ field(f.visit_at, 'Europe/Madrid. Completa la visita pendent abans d’afegir-ne una altra.') }}<button class="btn btn-primary mt-4">Desar resultats</button></form><div class="form-actions">{{ action_form('record/resume', 'Reprendre la revisió') }}</div>{% endif %}
+</section>
+{% include 'medical/treatment.html' %}
+{% include 'medical/monitoring.html' %}
+<section class="panel workflow-panel" id="thresholds"><h2>Llindars cardíacs personalitzats</h2><p>Freqüència cardíaca · bpm. Destinatari: equip mèdic (sempre inclòs). Configuració fictícia de demostració.</p>
+{% if view.record.status in ['PENDING_REVIEW','VALIDATED'] %}{% set f = forms.thresholds %}<form method="post" action="{{ url_for('medical.action', patient_id=view.patient_id, action='thresholds') }}" novalidate>{{ f.hidden_tag() }}{{ errors(f) }}<div class="clinical-grid">{{ field(f.minimum) }}{{ field(f.maximum) }}</div>{{ field(f.risk) }}<button class="btn btn-primary mt-4">Desar llindars</button></form>{% elif view.threshold %}<p>{{ view.threshold.minimum }}–{{ view.threshold.maximum }} bpm</p>{% else %}<p>Configuració pendent. Estarà disponible durant la revisió.</p>{% endif %}</section>
+<section class="panel workflow-panel" id="validation"><h2>Validació mèdica definitiva</h2><ul class="validation-list"><li>Dades revisades: {{ 'Sí' if view.record.data_reviewed else 'Pendent' }}</li><li>Medicació revisada: {{ 'Sí' if view.record.medication_reviewed else 'Pendent' }}</li><li>Última visita simulada: {{ 'Completada' if view.visits and view.visits[0].status == 'COMPLETED' else 'Pendent' }}</li><li>Llindars cardíacs: {{ 'Configurats' if view.threshold else 'Pendents' }}</li></ul>
+{% if view.record.status == 'PENDING_REVIEW' %}{{ action_form('record/validate', 'Validar definitivament i activar prescripcions') }}{% elif view.record.status == 'VALIDATED' %}<p>Validat el {{ view.record.validated_at | local_time }}. Les prescripcions aprovades estan actives.</p>{% else %}<p>No es pot validar en aquest estat.</p>{% endif %}<p class="field-hint">La validació no activa el monitoratge. Cal el permís i l'activació explícita del pacient.</p></section>
+{% endblock %}

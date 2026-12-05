@@ -1,0 +1,1 @@
+{% for m in view.measurements %}<article class="measurement-row">{{ icon('heart-pulse') }}<div><strong>{{ '%g' | format(m.value) }} {{ m.unit }}</strong><p>Mesura simulada · {{ m.at | visit_time }}</p></div></article>{% else %}<p>Encara no hi ha mesures.</p>{% endfor %}

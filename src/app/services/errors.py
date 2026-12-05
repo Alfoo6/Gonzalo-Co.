@@ -23,3 +23,26 @@ class Forbidden(DomainError):
 class NotFound(DomainError):
     status_code = 404
     message = "Aquest contingut no està disponible."
+
+
+class InvalidTransition(DomainError):
+    status_code = 409
+    message = "L'estat del registre no permet aquesta acció."
+
+
+class PreconditionFailed(DomainError):
+    status_code = 409
+
+    def __init__(self, message):
+        self.message = message
+        super().__init__(message)
+
+
+class Conflict(DomainError):
+    status_code = 409
+    message = "Aquest esdeveniment ja existeix amb dades diferents. Torna a obrir la pantalla."
+
+
+class SimulationUnavailable(DomainError):
+    status_code = 409
+    message = "No hi ha cap valor de demostració disponible per a aquest interval."

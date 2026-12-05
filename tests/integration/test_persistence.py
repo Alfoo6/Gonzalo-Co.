@@ -1,13 +1,69 @@
 import pytest
 from flask_migrate import upgrade
 from sqlalchemy import func, inspect, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from scripts.seed_demo import seed_demo
 from src.app import create_app
 from src.app.extensions import db
 from src.app.interfaces.data import ProfileData
 from src.app.models import Patient, User
+
+
+def test_locked_user_loader_returns_503_without_retry(client, login, services, monkeypatch):
+    login()
+    calls = []
+
+    def locked(user_id):
+        calls.append(user_id)
+        raise OperationalError("SELECT user", {}, Exception("database is locked"))
+
+    monkeypatch.setattr(services["auth"], "load_user", locked)
+    response = client.get("/profile")
+    assert response.status_code == 503
+    assert len(calls) == 1
+    assert "No podem desar ara" in response.get_data(as_text=True)
+
+
+def test_real_sqlite_exclusive_lock_returns_503(app, client, login):
+    import sqlite3
+
+    login()
+    with app.app_context():
+        path = db.engine.url.database
+        db.engine.dispose()
+    connection = sqlite3.connect(path, timeout=0)
+    try:
+        connection.execute("BEGIN EXCLUSIVE")
+        assert client.get("/profile").status_code == 503
+        assert client.get("/missing").status_code == 404
+    finally:
+        connection.rollback()
+        connection.close()
+    assert client.get("/profile").status_code == 200
+
+
+def test_seed_rolls_back_new_insertions_before_later_collision(services, clock):
+    # A fresh compatible account is flushed before metge.b collides. A count
+    # alone on an already complete demo would not demonstrate rollback.
+    from scripts import seed_demo as module
+
+    with services["sessions"].begin() as session:
+        user = session.scalar(select(User).where(User.email == "metge.b@example.test"))
+        user.role = "PATIENT"
+    original = module.DEMO_ACCOUNTS
+    module.DEMO_ACCOUNTS = (
+        ("nou@example.test", "DOCTOR", "Nou fictici", "123456789", None),
+        *original,
+    )
+    try:
+        with pytest.raises(ValueError, match="rol"):
+            seed_demo(services["sessions"], clock)
+    finally:
+        module.DEMO_ACCOUNTS = original
+    with services["sessions"]() as session:
+        assert session.scalar(select(User).where(User.email == "nou@example.test")) is None
+        assert session.scalar(select(func.count(User.id))) == 4
 
 
 @pytest.mark.parametrize(
@@ -68,7 +124,9 @@ def test_initial_migration_empty_database(tmp_path, clock):
     )
     with app.app_context():
         upgrade()
-        assert set(inspect(db.engine).get_table_names()) == {"user", "patient", "alembic_version"}
+        assert set(inspect(db.engine).get_table_names()) == set(db.metadata.tables) | {
+            "alembic_version"
+        }
         seed_demo(app.extensions["seniorlife"]["sessions"], clock)
         with db.engine.connect() as connection:
             assert connection.scalar(text("PRAGMA foreign_keys")) == 1
@@ -104,3 +162,35 @@ def test_factory_isolated_and_secret_required(tmp_path, monkeypatch, services, i
             assert session.scalar(select(func.count(User.id))) == 0
         assert services["profile"].get(ids["pacient.a"]).account.name == "Maria Garcia"
         db.engine.dispose()
+
+
+def test_user_loader_keeps_request_database_after_another_factory(
+    app, client, login, tmp_path, clock, ids
+):
+    """The shared LoginManager must not capture the last factory's application."""
+    login("pacient.a")
+    other = create_app(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "second-isolated-app",
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///" + (tmp_path / "empty-other.sqlite").as_posix(),
+        },
+        clock=clock,
+    )
+    try:
+        with other.app_context():
+            db.create_all()
+        # No accounts exist in the second DB. The first client must keep its
+        # authenticated identity, while the same id in the second is anonymous.
+        response = client.get("/profile")
+        assert response.status_code == 200 and "Maria Garcia" in response.get_data(as_text=True)
+        other_client = other.test_client()
+        with other_client.session_transaction() as session:
+            session["_user_id"] = str(ids["pacient.a"])
+            session["_fresh"] = True
+        assert other_client.get("/profile").status_code == 302
+        assert client.get("/health").status_code == 200
+    finally:
+        with other.app_context():
+            db.session.remove()
+            db.engine.dispose()

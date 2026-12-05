@@ -1,0 +1,4 @@
+<section class="panel workflow-panel" id="visit-requests"><h2>Sol·licituds de visita{% if not view.patient_id %} pendents{% endif %}</h2>
+{% for visit in view.visit_requests %}<article class="patient-row"><div><h3>{{ visit.patient_name }} · {{ visit.reason_label }}</h3><p>{{ visit.modality_label }} · {{ 'Pendent de resposta' if visit.status == 'REQUESTED' else 'Visita programada' }}</p>{% if visit.note %}<p class="clinical-text">{{ visit.note }}</p>{% endif %}{% if visit.at %}<p>{{ visit.at | local_time }}</p>{% endif %}{% if visit.response %}<p class="clinical-text">{{ visit.response }}</p>{% endif %}</div>{% if visit.status == 'REQUESTED' %}<a class="btn btn-primary" href="{{ url_for('visits.schedule', visit_id=visit.id) }}">Programar visita {{ icon('arrow-right') }}</a>{% endif %}</article>
+{% else %}<p>No hi ha sol·licituds pendents de visita.</p>{% endfor %}
+</section>
