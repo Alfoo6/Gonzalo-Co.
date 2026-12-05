@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Àrea mèdica{% endblock %}
 {% block content %}
-<div class="page-heading"><p class="eyebrow">EL TEU ESPAI PROFESSIONAL</p><h1>Hola, {{ profile.account.name.split()[0] }}.</h1><p>Revisa els registres i gestiona els tractaments dels teus pacients.</p></div>
+<div class="page-heading"><h1>Hola, {{ profile.account.name.split()[0] }}.</h1></div>
 {% include 'medical/dashboard_content.html' %}
 {% endblock %}

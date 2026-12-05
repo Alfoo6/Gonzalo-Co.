@@ -23,7 +23,10 @@ def test_six_entries_and_common_navigation(client, login, account):
         assert text.count("Pròximament") == 3
         assert 'href="/activities"' in text
         assert 'href="/medication"' in text and 'href="/health"' in text
-        assert "El teu dia" in text and "No tens preses programades per avui" in text
+        assert "El teu dia" in text
+        assert text.index('class="module-grid"') < text.index('id="day-summary"')
+        assert 'class="welcome-panel"' not in text
+        assert "No tens preses programades per avui" not in text  # Summary omits absent data.
     else:
         assert "Pacients assignats" in text and "Registres pendents" in text
         assert "Maria Garcia" in text and "Pere Vidal" not in text

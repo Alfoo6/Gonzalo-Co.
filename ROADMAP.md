@@ -527,3 +527,55 @@ ni l'auditoria final, i no autoritza commit ni push.
 - Demo preservada: hashes de les dues bases locals sense canvis; servidor existent
   únic al port 5000, sense reiniciar-lo. La còpia de revisió, venv, logs i manifest
   són a tmp i no s'inclourien al commit. Cap canvi funcional ni commit/push.
+
+
+### 10.8 Simplificació visual i usabilitat — 05/12/2026
+
+**Autorització:** revisió funcional general satisfactòria. Iteració només de
+presentació, abans de publicar; sense backend, models, migracions ni regles noves.
+No és una auditoria arquitectònica ni l'auditoria final del projecte.
+
+**Canvis per pantalla:** Inici amb salutació, sis targetes d'icona/nom sense
+textos introductoris i resum posterior de tres àmbits; Salut amb menys explicació
+repetida i accés a Medicació sobre tota la targeta; Medicació amb capçalera i
+progrés més concisos; Grups amb menys títols duplicats, pestanyes i targetes més
+compactes al mòbil; Perfil amb menys introduccions i avatar mòbil reduït;
+registre de quatre passos amb ajuda/etiquetes i confirmació preservades; Avisos
+sense introducció ni estat clínic duplicat; metge amb menys introducció i botons
+més curts, mantenint dades, política de tractament i avisos professionals.
+
+**Decisions:** mateixa paleta, capçalera, components i navegació. Targetes d'Inici
+homogènies, 3 columnes a escriptori/tablet i 2 al mòbil, amb fletxa en les actives.
+H2 accessibles encara que s'ocultin visualment quan el títol ja és a la pestanya.
+Resum d'Inici limitat a dades rellevants i una activitat; no inclou lloc/descripció,
+que es consulten al detall. La pròxima visita es llegeix de Salut amb JS, sense
+cap canvi de controladors/serveis; dates passades o visites completades s'ometen,
+i una fallada de lectura deixa operativa la navegació. S'han conservat tots els
+POST i camps CSRF, permisos, accions i confirmacions. Es redueix l'espai inferior
+duplicat al mòbil, mantenint la reserva de la navegació fixa al peu.
+
+**Verificació:** Pytest complet amb cobertura: **203 passed, 98%** (1995
+instruccions, 48 no cobertes), **174,01 s**. Ruff correcte, format **93 files
+already formatted**, pip check correcte i git diff --check sense errors.
+Els tests de targetes s'adapten a icona/nom sense paràgraf; es mantenen els sis
+mòduls, tres enllaços, tres pendents i cap control niat; s'afegeix l'ordre de
+les targetes abans del resum. La resta de tests funcionals es conserva.
+
+**Revisió visual real:** Edge headless, amb comptes ficticis sobre la demo del
+port 5000; **57 captures**, 19 pantalles per mida: 1280×900, 820×1180 i 390×844.
+Inclou Inici, Salut, historial, Medicació, Avisos, Perfil, grups propis/descoberta,
+detall propi/descobert, petició de visita, els quatre passos de registre, accés,
+inici mèdic, detall mèdic i programació. Sense desbordaments horitzontals,
+botons .btn de menys de 48 px ni errors JavaScript. Captures i mesures a tmp,
+sense dependències noves del projecte. Es comproven també teclat/Enter i focus
+visible, uniformitat de targetes, desplegables de privacitat i confirmació de
+sortida als tres formats, sense enviar formularis de canvi d'estat. La previsualització
+de visites té comprovacions de frontera temporal, ordenació, completades, inserció
+com a text i fallada de lectura. Sense certificat WCAG ni prova en dispositius físics.
+
+**Demo i límit:** una sola instància al port 5000, amb les bases preservades.
+Comparació canònica de totes les files de les dues bases abans/després de les
+lectures visuals: sense canvis. Cap modificació de Python de l'aplicació, models,
+controladors, serveis, formularis, dependències, migracions ni scripts de seed.
+README es manté breu i intacte. Sense commits/push. Preparat per revisió humana;
+la publicació a GitHub continua pendent de confirmació.

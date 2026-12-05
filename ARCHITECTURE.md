@@ -1,5 +1,13 @@
 # SeniorLife — Arquitectura proposada de la V1
 
+**Ajustos visuals del 05/12/2026:** només plantilles, CSS i JavaScript; cap canvi
+de backend, models, migracions o regles. Inici presenta sis targetes i després un
+resum de medicació, una visita i una activitat. El resum de visites reutilitza una
+lectura autoritzada de Salut amb dates semàntiques `<time>`: consulta única en
+carregar Inici, sense API nova, polling ni persistència al navegador. Només mostra
+la pròxima visita programada futura; un error no bloqueja la navegació. Sense JS,
+la consulta de visites continua disponible a Salut. Evidències a ROADMAP §10.8.
+
 **Ampliació social autoritzada (05/12/2026):** abans d'implementar-la es concreta
 P8: `InterestGroup` representa el grup d'interès dins de XarxaSocial; no es crea
 una xarxa ni jerarquies de Persona/Amic/Familiar. `GroupMembership` associa un

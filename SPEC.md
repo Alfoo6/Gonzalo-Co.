@@ -50,7 +50,7 @@ Estat: especificació de planificació, 04/12/2026. Destinataris: equip Gonzalo&
 
 L'inici conserva les sis entrades de W1. Salut, Medicació i Activitats són enllaços complets operatius; Contactes, Missatges i Videotrucades mostren «Pròximament» i no ofereixen operacions. La resta d'exclusions no introdueixen entrades noves al menú.
 
-**Orientació de producte confirmada el 05/12/2026:** SeniorLife és una aplicació d'acompanyament quotidià per a persones grans. L'inici del pacient prioritza «El teu dia» amb preses i pròxims recordatoris calculats sobre dades persistides. La medicació presenta hora, nom, dosi, acció gran per marcar/desmarcar i progrés senzill; el tractament complet és una consulta secundària. El registre és inicial i, després de validar-lo, queda al perfil o desplegable a Salut. No s'exposen enums, llindars ni administració clínica al pacient. El metge disposa d'una àrea professional diferenciada, centrada en pacients assignats, registres, tractaments i avisos, sense obligació de reproduir les sis entrades del pacient. El monitoratge futur mantindrà configuració tècnica mèdica i consulta senzilla del pacient. Activitats i grups tenen l’autorització posterior de §7; la resta social continua exclosa. No es canvien les regles de negoci ni la identitat visual aprovada.
+**Orientació de producte confirmada el 05/12/2026:** SeniorLife és una aplicació d'acompanyament quotidià per a persones grans. L'inici del pacient mostra una salutació breu i les sis targetes; després, «El teu dia» resumeix dades reals de medicació, visites i activitats. La medicació presenta hora, nom, dosi, acció gran per marcar/desmarcar i progrés senzill; el tractament complet és una consulta secundària. El registre és inicial i, després de validar-lo, queda al perfil o desplegable a Salut. No s'exposen enums, llindars ni administració clínica al pacient. El metge disposa d'una àrea professional diferenciada, centrada en pacients assignats, registres, tractaments i avisos, sense obligació de reproduir les sis entrades del pacient. El monitoratge futur mantindrà configuració tècnica mèdica i consulta senzilla del pacient. Activitats i grups tenen l’autorització posterior de §7; la resta social continua exclosa. No es canvien les regles de negoci ni la identitat visual aprovada.
 
 | Actor | Accés i operacions autoritzades |
 | --- | --- |
@@ -240,10 +240,26 @@ pestanyes, agenda a la mateixa pantalla i detall imprescindible, sense xat.
 | RF-A-03 / CA-A-03 | Alta persisteix entre aplicacions; repetir-la conserva data i una sola parella pacient/grup. Els meus grups només inclou pertinences actives pròpies; buit amb accés a descobrir. |
 | RF-A-04 / CA-A-04 | Baixa exigeix confirmació i CSRF; elimina activitats de la vista pròpia sense eliminar grup/activitats. Repetir baixa conserva data; reinscriure reactiva la parella. |
 | RF-A-05 / CA-A-05 | Agenda > now ordenada per instant/id, nom, data/hora local, lloc i descripció. Només grups propis actius, sense inscripcions individuals ni escriptures en GET. |
-| RF-A-06 / CA-A-06 | Inici mostra les dues activitats més pròximes i enllaç a tota l'agenda; Avisos agrega les futures amb la macro existent. Alta/baixa s'hi reflecteixen immediatament. Metges sense secció social. |
+| RF-A-06 / CA-A-06 | Inici resumeix la pròxima activitat amb enllaç al grup; Avisos agrega les futures amb la macro existent. Alta/baixa s'hi reflecteixen immediatament. Metges sense secció social. |
 | RF-A-07 / CA-A-07 | Servei comprova rol/propietat en cada operació; cap identificador d'un altre pacient al formulari concedeix accés. FK, CHECK i unicitat també a SQLite; error fa rollback. |
 | RF-A-08 / CA-A-08 | Set grups, catorze activitats futures inicials i pertinences d'exemple; seed repetit conserva totes les dades, dates i baixes. No renova activitats que ja hagin passat. |
 
 Tot és fictici. Sense creació/administració de grups, inscripcions individuals,
 capacitat/reserves, perfils públics, xat, contactes, videotrucades, IA, pagaments,
 processos de fons ni canvis mèdics. Models i adaptacions a ARCHITECTURE.
+
+
+## 8. Simplificació visual autoritzada — 05/12/2026
+
+Inici conserva la capçalera i l'ordre de W1: salutació breu, sis targetes grans
+amb icona/nom, tres enllaços complets i tres «Pròximament». Sense descripcions,
+hero ni blocs previs. «El teu dia» va després: progrés/pendent/pròxima presa,
+pròxima visita confirmada futura i pròxima activitat, només amb dades disponibles.
+Les files enllacen a les pantalles completes; no reprodueixen la llista d'Avisos.
+
+La resta de pantalles redueixen frases decoratives, títols i estats repetits;
+es conserven etiquetes de formulari, ajudes útils, confirmacions, privacitat,
+avisos de seguretat i dades mèdiques. Salut té una targeta de medicació plenament
+clicable, amb el desplegable del tractament com a control separat. Cap canvi de
+backend, permisos, models, regles o funcionalitats. No es declara certificació
+WCAG; verificació responsive i funcional registrada a ROADMAP §10.8.

@@ -3,7 +3,7 @@
 {% block title %}Parlar amb el meu metge{% endblock %}
 {% block content %}
 <a class="text-link" href="{{ url_for('medical_records.overview') }}">{{ icon('arrow-left') }} Tornar a Salut</a>
-<div class="page-heading"><p class="eyebrow">AL TEU COSTAT</p><h1>Parlar amb el meu metge</h1><p>Explica'ns de què vols parlar. El teu metge et proposarà un dia i una hora.</p></div>
+<div class="page-heading"><h1>Parlar amb el meu metge</h1><p>El metge et proposarà un dia i una hora.</p></div>
 <div class="notice">{{ icon('info') }}<p>Aquest servei no és per a urgències. La resposta no és immediata.</p></div>
 <section class="panel workflow-panel">{{ errors(form) }}
 <form method="post" novalidate>{{ form.hidden_tag() }}

@@ -3,16 +3,16 @@
 {% block title %}Activitats{% endblock %}
 {% block content %}
 <a class="text-link" href="{{ url_for('core.home') }}">{{ icon('arrow-left') }} Tornar a Inici</a>
-<div class="page-heading"><p class="eyebrow">MOMENTS PER COMPARTIR</p><h1>Grups i activitats</h1><p>Troba allò que t’agrada i gaudeix-ne en companyia.</p></div>
+<div class="page-heading"><h1>Grups i activitats</h1></div>
 <nav class="group-tabs" aria-label="Grups d’interès">
   <a href="{{ url_for('activities.overview') }}" {% if tab == 'mine' %}aria-current="page"{% endif %}>{{ icon('users-round') }} Els meus grups</a>
   <a href="{{ url_for('activities.overview', tab='discover') }}" {% if tab == 'discover' %}aria-current="page"{% endif %}>{{ icon('search') }} Descobrir grups</a>
 </nav>
 <section class="panel workflow-panel" aria-labelledby="groups-title">
-  <h2 id="groups-title">{{ 'Els meus grups' if tab == 'mine' else 'Descobrir grups' }}</h2>
+  <h2 id="groups-title" class="visually-hidden">{{ 'Els meus grups' if tab == 'mine' else 'Descobrir grups' }}</h2>
   <form method="get" class="group-search" role="search">
     <input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="category" value="{{ category }}">
-    <div><label class="form-label" for="group-query">Cercar per nom o descripció</label><input class="form-control" id="group-query" name="q" type="search" value="{{ query }}" maxlength="120" placeholder="Què t’agradaria fer?"></div>
+    <div><label class="form-label" for="group-query">Cercar un grup</label><input class="form-control" id="group-query" name="q" type="search" value="{{ query }}" maxlength="120" placeholder="Nom o descripció"></div>
     <button class="btn btn-primary" type="submit">{{ icon('search') }} Cercar</button>
   </form>
   <nav class="category-filters" aria-label="Categories d’interès">
@@ -25,8 +25,8 @@
   {% elif tab == 'mine' %}<div class="group-empty">{{ icon('users-round') }}<h3>Encara no formes part de cap grup</h3><p>Descobreix persones amb qui compartir els teus interessos.</p><a class="btn btn-primary" href="{{ url_for('activities.overview', tab='discover') }}">{{ icon('search') }} Descobrir grups</a></div>
   {% else %}<div class="group-empty"><h3>Encara no hi ha grups disponibles</h3><p>Torna-hi més endavant per descobrir noves propostes.</p></div>{% endif %}
 </section>
-<section id="upcoming" class="panel workflow-panel" aria-labelledby="activities-title"><h2 id="activities-title">{{ icon('calendar-days') }} Les meves pròximes activitats</h2><p>Quan formes part d’un grup, les seves activitats apareixen aquí. Les hores es mostren en horari local.</p>
-{% for a in upcoming %}{{ activity_card(a) }}{% else %}<div class="group-empty"><h3>Encara no tens activitats programades</h3><p>Els grups que segueixis t’acompanyaran en els pròxims plans.</p><a class="btn btn-outline-secondary" href="{{ url_for('activities.overview', tab='discover') }}">Descobrir grups</a></div>{% endfor %}
+<section id="upcoming" class="panel workflow-panel" aria-labelledby="activities-title"><h2 id="activities-title">{{ icon('calendar-days') }} Les meves pròximes activitats</h2>
+{% for a in upcoming %}{{ activity_card(a) }}{% else %}<div class="group-empty"><h3>Encara no tens activitats programades</h3><p>Consulta els grups per trobar nous plans.</p><a class="btn btn-outline-secondary" href="{{ url_for('activities.overview', tab='discover') }}">Descobrir grups</a></div>{% endfor %}
 </section>
 <p class="demo-note">{{ icon('info') }} Grups, activitats i llocs ficticis de demostració.</p>
 {% endblock %}

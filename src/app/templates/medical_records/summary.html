@@ -5,6 +5,6 @@
   <div><dt>Símptomes</dt><dd>{{ r.symptoms or 'No indicats' }}</dd></div>
   <div><dt>Observacions</dt><dd>{{ r.notes or 'No indicades' }}</dd></div>
   <div><dt>Medicació declarada</dt><dd>{{ 'Sense medicació' if r.no_medication else r.declared_medication or 'Pendent de completar' }}</dd></div>
-  <div><dt>Visita inicial · Europe/Madrid</dt><dd>{{ r.planned_visit_at | local_time }}</dd></div>
+  <div><dt>Visita inicial · Hora de Madrid</dt><dd>{{ r.planned_visit_at | local_time }}</dd></div>
 </dl>
 {% endmacro %}

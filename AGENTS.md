@@ -1,5 +1,11 @@
 # SeniorLife: normes de desenvolupament
 
+**Simplificació visual autoritzada el 05/12/2026:** Inici mostra salutació breu,
+sis targetes sense descripcions i després un resum compacte. Revisió de textos i
+presentació de pacient/metge, sense backend, models, regles ni funcionalitats noves.
+Mateixa identitat visual; tres amplades, regressió completa i demo única al port
+5000. Sense commits/push; pendent de revisió humana d'aquests ajustos.
+
 **Distribució autoritzada el 05/12/2026:** revisió humana d'Activitats satisfactòria;
 desenvolupament funcional tancat provisionalment. Només comprovació de distribució
 amb entorn/base nous, higiene de Git i README breu. No és l'auditoria final.

@@ -47,11 +47,44 @@
   .group-card,.activity-card { padding:18px; }
   .activity-card { gap:12px; }
   .activity-card>.module-icon { display:none; }
-  .group-tabs a { flex-basis:100%; }
+  .group-tabs a { flex-basis:0; flex-direction:column; gap:6px; padding:12px 8px; min-height:80px; }
+  .group-card .module-top { flex-direction:row; align-items:center; }
 }
 
 * {
   box-sizing:border-box;
+}
+
+[hidden] { display:none!important; }
+.home-greeting h1 { font-size:2rem; margin:0 0 20px; letter-spacing:-.03em; }
+.modules-section.home-modules { margin-top:0; }
+.home-modules .module-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:176px; padding:22px 16px 38px; text-align:center; }
+.home-modules .module-top { margin:0; }
+.home-modules .module-icon { width:64px; height:64px; background:var(--mint); color:var(--green); border-radius:18px; }
+.home-modules .module-icon svg { width:36px; height:36px; }
+.home-modules h3 { margin:0; font-size:1.35rem; }
+.home-modules .module-status { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); white-space:nowrap; }
+.home-modules .module-arrow { position:absolute; right:16px; top:16px; }
+.day-summary { margin:24px 0; padding:20px 24px; }
+.day-summary h2 { font-size:1.25rem; margin-bottom:8px; }
+.day-summary-row { display:flex; align-items:center; gap:14px; padding:12px 0; min-height:64px; text-decoration:none; color:var(--ink); }
+.day-summary-row+ .day-summary-row { border-top:1px solid var(--line); }
+.day-summary-row>div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.day-summary-row strong,.day-summary-row span { display:block; }
+.day-summary-row span { color:var(--muted); font-size:1.125rem; }
+.day-summary-row>svg { color:var(--green); }
+.day-summary-row:hover { color:var(--green); }
+.health-medication-link { display:flex; align-items:center; gap:18px; text-decoration:none; color:var(--ink); margin:-16px; padding:16px; border-radius:14px; min-height:76px; }
+.health-medication-link h2 { flex:1; margin:0; }
+.health-medication-link:hover { background:var(--mint); }
+@media(max-width:700px) {
+  .home-greeting h1 { font-size:1.75rem; margin-bottom:18px; }
+  .home-modules h3 { font-size:1.125rem; }
+  .home-modules .module-card { min-height:160px; }
+  .home-modules .module-top { align-items:center; }
+  .home-modules .module-icon { width:56px; height:56px; }
+  .home-modules .module-icon svg { width:32px; height:32px; }
+  .day-summary { padding:18px; }
 }
 
 body {
@@ -910,7 +943,7 @@ a.module-card { display:block; color:var(--ink); text-decoration:none; }
     display:none;
   }
   .page-container {
-    padding:24px 20px 110px;
+    padding:24px 20px 32px;
   }
   .welcome-panel {
     padding:26px;
@@ -1000,6 +1033,9 @@ a.module-card { display:block; color:var(--ink); text-decoration:none; }
   .identity-panel {
     padding:24px;
   }
+  .identity-panel .avatar { width:56px; height:56px; border-radius:18px; margin-bottom:12px; }
+  .identity-panel .avatar svg { width:32px; height:32px; }
+  .identity-panel hr { margin:16px 0; }
   .profile-panel {
     padding:24px;
   }

@@ -341,7 +341,8 @@ def test_home_cards_are_complete_semantic_links_without_nested_controls(client, 
         assert (
             card["attrs"].get("aria-label") in {"Salut", "Medicació", "Activitats"}
             and "h3" in card["children"]
-            and "p" in card["children"]
+            and "i" in card["children"]
+            and "p" not in card["children"]  # Names/icons replace redundant descriptions.
         )
         assert not {"a", "button", "input"}.intersection(card["children"])
         assert "Disponible" not in card["text"] and "Obrir" not in card["text"]

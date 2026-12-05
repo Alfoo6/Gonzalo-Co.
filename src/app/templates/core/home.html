@@ -2,21 +2,16 @@
 {% from 'components/cards.html' import module with context %}
 {% block title %}Inici{% endblock %}
 {% block content %}
-<section class="welcome-panel" aria-labelledby="welcome-title">
-  <div class="welcome-copy"><p class="eyebrow">{{ 'EL TEU ESPAI MÈDIC' if profile.account.role == 'DOCTOR' else 'EL TEU ESPAI, AL TEU RITME' }}</p>
-  <h1 id="welcome-title">Hola, {{ profile.account.name.split()[0] }}<span class="greeting-dot">.</span></h1>
-  <p class="welcome-description">{% block welcome_description %}{% endblock %}</p>
-  <a class="btn btn-primary" href="{{ url_for('medication.overview') }}">{{ icon('pill') }} Veure les preses d'avui {{ icon('arrow-up-right') }}</a></div>
-  <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-heart">{{ icon('heart-handshake') }}</div><span class="art-caption">Sempre a prop teu</span><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✦</span></div>
-</section>
-{% block daily_section %}{% endblock %}
-<section class="modules-section" aria-labelledby="modules-title"><div class="section-heading"><h2 id="modules-title">Què vols fer avui?</h2><span>Tot a mà, en un sol lloc</span></div>
+<div class="home-greeting"><h1>Hola, {{ profile.account.name.split()[0] }}.</h1></div>
+<section class="modules-section home-modules" aria-labelledby="modules-title">
+<h2 id="modules-title" class="visually-hidden">Què vols fer avui?</h2>
 <div class="module-grid">
-{{ module('Contactes','users-round','Les persones que tens a prop.') }}
-{{ module('Missatges','messages-square','Un espai per estar en contacte.') }}
-{{ module('Videotrucades','video','Més a prop, encara que sigui a distància.') }}
-{{ module('Salut','heart-pulse','La teva salut i el teu metge, a prop.', true, url_for('medical_records.overview')) }}
-{{ module('Medicació','pill','Les preses d’avui, de manera senzilla.', true, url_for('medication.overview')) }}
-{{ module('Activitats','calendar-days','Moments per compartir i gaudir.', true, url_for('activities.overview')) }}
+{{ module('Contactes','users-round') }}
+{{ module('Missatges','messages-square') }}
+{{ module('Videotrucades','video') }}
+{{ module('Salut','heart-pulse', url_for('medical_records.overview')) }}
+{{ module('Medicació','pill', url_for('medication.overview')) }}
+{{ module('Activitats','calendar-days', url_for('activities.overview')) }}
 </div></section>
+{% block daily_section %}{% endblock %}
 {% endblock %}
