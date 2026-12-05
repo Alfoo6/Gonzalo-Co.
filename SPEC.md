@@ -1,5 +1,14 @@
 # SeniorLife — Especificació funcional V1
 
+**Revisió humana del 05/12/2026:** Activitats satisfactòria; desenvolupament
+funcional tancat provisionalment. Només es prepara la distribució de la demo,
+sense noves funcionalitats ni auditoria final. Commit/push pendents de confirmació.
+
+**Activitats i grups autoritzats el 05/12/2026:** última ampliació abans de
+la demo compartible. Substitueix les exclusions de grups/Activitats dels apartats
+històrics; només Contactes, Missatges i Videotrucades mantenen «Pròximament».
+No s'inicia l'auditoria final ni cap altra ampliació. Abast i acceptació a §7.
+
 **Fase 4 autoritzada el 05/12/2026:** aprovades per l'equip la simplificació,
 medicació, targetes clicables i sol·licituds de visita de la versió anterior.
 El nucli de monitoratge és cardíac, amb consentiment i activació separats,
@@ -9,7 +18,7 @@ llindars, risc i simulador. Avisos agrupa preses pendents d'avui/pròximes 24 ho
 peticions i confirmacions de visita i alertes de salut, reutilitzant les dades
 existents. No hi ha motor de notificacions ni processos de fons. Les constants
 secundàries queden pendents per prioritzar el recorregut cardíac complet.
-Activitats i grups són la prioritat de la següent iteració, pendent d'autorització;
+Activitats i grups s'incorporen amb l'autorització posterior indicada més amunt;
 tampoc s'inicia la fase de revisió final.
 
 Estat: especificació de planificació, 04/12/2026. Destinataris: equip Gonzalo&Co. Lliurament previst: 18/12/2026. Aquest document defineix comportament verificable; les normes de desenvolupament són a `AGENTS.md`. L'arquitectura i la persistència física es definiran posteriorment a `ARCHITECTURE.md`.
@@ -37,11 +46,11 @@ Estat: especificació de planificació, 04/12/2026. Destinataris: equip Gonzalo&
 
 **Secundari (S):** temperatura, saturació d'oxigen, passos i son amb la mateixa lògica genèrica; consulta de preses de dies anteriors; alertes simulades de cuidador/urgències i clau mèdica temporal de P9. Es defineixen per poder implementar-les després del nucli I; la seva absència s'ha de declarar i no impedeix demostrar el nucli. Una funcionalitat S implementada ha de respectar totes les seves regles i permisos.
 
-**Fora d'abast:** Contactes, Missatges, videotrucades reals, Activitats, grups, seguiment familiar, estadístiques, pagaments, aplicacions natives, ECG, gràfiques avançades, catàleg farmacològic real, posologies complexes, processos periòdics, dispositius físics i comunicacions externes reals. Tampoc registre públic, recuperació de contrasenya, portal per clau temporal, calendaris avançats, assignació automàtica de metges ni administració de comptes.
+**Fora d'abast:** Contactes, Missatges, videotrucades reals, seguiment familiar, estadístiques, pagaments, aplicacions natives, ECG, gràfiques avançades, catàleg farmacològic real, posologies complexes, processos periòdics, dispositius físics i comunicacions externes reals. Tampoc registre públic, recuperació de contrasenya, portal per clau temporal, calendaris avançats, assignació automàtica de metges ni administració de comptes.
 
-L'inici conserva les sis entrades de W1. Salut i Medicació són operatives; Contactes, Missatges, Videotrucades i Activitats mostren «Pròximament» i no ofereixen operacions. La resta d'exclusions no introdueixen entrades noves al menú.
+L'inici conserva les sis entrades de W1. Salut, Medicació i Activitats són enllaços complets operatius; Contactes, Missatges i Videotrucades mostren «Pròximament» i no ofereixen operacions. La resta d'exclusions no introdueixen entrades noves al menú.
 
-**Orientació de producte confirmada el 05/12/2026:** SeniorLife és una aplicació d'acompanyament quotidià per a persones grans. L'inici del pacient prioritza «El teu dia» amb preses i pròxims recordatoris calculats sobre dades persistides. La medicació presenta hora, nom, dosi, acció gran per marcar/desmarcar i progrés senzill; el tractament complet és una consulta secundària. El registre és inicial i, després de validar-lo, queda al perfil o desplegable a Salut. No s'exposen enums, llindars ni administració clínica al pacient. El metge disposa d'una àrea professional diferenciada, centrada en pacients assignats, registres, tractaments i avisos, sense obligació de reproduir les sis entrades del pacient. El monitoratge futur mantindrà configuració tècnica mèdica i consulta senzilla del pacient. Activitats i social són ampliacions prioritàries després del nucli, encara no autoritzades. No es canvien les regles de negoci ni la identitat visual aprovada.
+**Orientació de producte confirmada el 05/12/2026:** SeniorLife és una aplicació d'acompanyament quotidià per a persones grans. L'inici del pacient prioritza «El teu dia» amb preses i pròxims recordatoris calculats sobre dades persistides. La medicació presenta hora, nom, dosi, acció gran per marcar/desmarcar i progrés senzill; el tractament complet és una consulta secundària. El registre és inicial i, després de validar-lo, queda al perfil o desplegable a Salut. No s'exposen enums, llindars ni administració clínica al pacient. El metge disposa d'una àrea professional diferenciada, centrada en pacients assignats, registres, tractaments i avisos, sense obligació de reproduir les sis entrades del pacient. El monitoratge futur mantindrà configuració tècnica mèdica i consulta senzilla del pacient. Activitats i grups tenen l’autorització posterior de §7; la resta social continua exclosa. No es canvien les regles de negoci ni la identitat visual aprovada.
 
 | Actor | Accés i operacions autoritzades |
 | --- | --- |
@@ -163,7 +172,7 @@ Els identificadors són estables. Cada fila associa funcionalitat, origen i crit
 | RF-M0-01 | Sessió i inici per rol | V1; W1/W16 | CA-M0-01: credencials de pacient/metge vàlides obren el seu inici; credencials incorrectes fallen; després de sortir, una nova petició protegida exigeix sessió. | I |
 | RF-M0-02 | Aïllament i assignació | V1; P4 casos 11–12; P8 | CA-M0-02: amb dos metges i pacients de cadascun, accedir o escriure sobre un pacient aliè falla també amb URL/petició manipulada; les dades persisteixen intactes. | I |
 | RF-M0-03 | Perfil bàsic | P4 cas 2; P5 CU2; P7; P8; W16 | CA-M0-03: editar i desar reapareix en una altra sessió; nom buit, telèfon invàlid, telèfon de metge absent o naixement futur fallen; telèfon de pacient absent és vàlid; cancel·lar manté els valors anteriors; rol/assignació no són editables. | I |
-| RF-M0-04 | Sis entrades i estats buits | W1; V1 | CA-M0-04: només Salut/Medicació tenen flux funcional; les altres quatre indiquen «Pròximament»; sense dades les pantalles mostren l'estat buit corresponent. | I |
+| RF-M0-04 | Sis entrades i estats buits | W1; V1 | CA-M0-04: Salut/Medicació/Activitats tenen flux funcional; les altres tres indiquen «Pròximament»; sense dades les pantalles mostren l'estat buit corresponent. | I |
 | RF-M1-01 | Quatre passos i esborrany | P5 CU1; P6/P7; W8–W11 | CA-M1-01: desar dades parcials i tornar a entrar les recupera; avançar/resumir no aprova el registre ni activa monitoratge. | I |
 | RF-M1-02 | Enviament i bloqueig | P5 CU1; W11; V1 | CA-M1-02: formulari complet amb visita futura passa a PENDING_REVIEW; sense visita o declaració requerida falla; el pacient ja no pot editar-lo i reenviar no el duplica. | I |
 | RF-M1-03 | Revisió i proves | P4 casos 11–12; P5 CU1 alternatives; P7 | CA-M1-03: el metge corregeix dades i demana proves amb motiu; sense motiu falla; PENDING_TESTS només torna a revisió amb resultats; no permet validació directa. | I |
@@ -212,3 +221,29 @@ Les decisions següents fixen les ambigüitats amb l'alternativa funcional senzi
 **Contradicció documental pendent:** les còpies de COM a `docs/` i `releases/` intercanvien Product Owner i Scrum Master entre Alfons i Héctor, tot i indicar la mateixa versió/data. Cal que l'equip determini la còpia de referència; no afecta les regles de negoci aquí definides. L'estimació original de 12 h no garanteix executar tot el conjunt I+S amb la qualitat acordada; les fases i la selecció efectiva de S es decidiran a `ROADMAP.md`.
 
 Les decisions de persistència, estructura interna, migracions i mecanismes tècnics d'integritat queden per a `ARCHITECTURE.md`; no són decisions funcionals pendents ni autorització per començar la implementació.
+
+
+## 7. Activitats i grups d'interès — ampliació autoritzada 05/12/2026
+
+P5 CU3 (p. 5–6), P6 (p. 1), P8 i P10 W5 revisats també visualment.
+Es conserva accés → cerca/filtres → llista → detall → inscripció persistent,
+la cerca buida (4a) amb proposta de treure filtres i cancel·lar/netejar (5a).
+Les recomanacions inicials són el catàleg real sense filtres: no hi ha recomanador.
+El radi de P5 es substitueix per ampliar criteris, sense geolocalització; familiar
+opcional i les jerarquies socials de P8 no s'implementen. W5 es concreta amb dues
+pestanyes, agenda a la mateixa pantalla i detall imprescindible, sense xat.
+
+| RF / CA | Comportament verificable |
+| --- | --- |
+| RF-A-01 / CA-A-01 | Cerca literal per nom/descripció, sense distingir majúscules amb accents; categoria combinable visible; cap resultat mostra ajuda per ampliar criteris i netejar permet tornar al catàleg. |
+| RF-A-02 / CA-A-02 | Targetes completes amb icona, categoria, descripció i participants reals; detall amb activitats futures, alta gran i confirmació; només pacient autenticat. |
+| RF-A-03 / CA-A-03 | Alta persisteix entre aplicacions; repetir-la conserva data i una sola parella pacient/grup. Els meus grups només inclou pertinences actives pròpies; buit amb accés a descobrir. |
+| RF-A-04 / CA-A-04 | Baixa exigeix confirmació i CSRF; elimina activitats de la vista pròpia sense eliminar grup/activitats. Repetir baixa conserva data; reinscriure reactiva la parella. |
+| RF-A-05 / CA-A-05 | Agenda > now ordenada per instant/id, nom, data/hora local, lloc i descripció. Només grups propis actius, sense inscripcions individuals ni escriptures en GET. |
+| RF-A-06 / CA-A-06 | Inici mostra les dues activitats més pròximes i enllaç a tota l'agenda; Avisos agrega les futures amb la macro existent. Alta/baixa s'hi reflecteixen immediatament. Metges sense secció social. |
+| RF-A-07 / CA-A-07 | Servei comprova rol/propietat en cada operació; cap identificador d'un altre pacient al formulari concedeix accés. FK, CHECK i unicitat també a SQLite; error fa rollback. |
+| RF-A-08 / CA-A-08 | Set grups, catorze activitats futures inicials i pertinences d'exemple; seed repetit conserva totes les dades, dates i baixes. No renova activitats que ja hagin passat. |
+
+Tot és fictici. Sense creació/administració de grups, inscripcions individuals,
+capacitat/reserves, perfils públics, xat, contactes, videotrucades, IA, pagaments,
+processos de fons ni canvis mèdics. Models i adaptacions a ARCHITECTURE.

@@ -336,17 +336,17 @@ def test_home_cards_are_complete_semantic_links_without_nested_controls(client, 
     parser.feed(client.get("/").get_data(as_text=True))
     assert len(parser.cards) == 6
     active = [c for c in parser.cards if c["tag"] == "a"]
-    assert {c["attrs"]["href"] for c in active} == {"/health", "/medication"}
+    assert {c["attrs"]["href"] for c in active} == {"/health", "/medication", "/activities"}
     for card in active:
         assert (
-            card["attrs"].get("aria-label") in {"Salut", "Medicació"}
+            card["attrs"].get("aria-label") in {"Salut", "Medicació", "Activitats"}
             and "h3" in card["children"]
             and "p" in card["children"]
         )
         assert not {"a", "button", "input"}.intersection(card["children"])
         assert "Disponible" not in card["text"] and "Obrir" not in card["text"]
     pending = [c for c in parser.cards if c["tag"] == "article"]
-    assert len(pending) == 4
+    assert len(pending) == 3
     assert all(
         c["attrs"].get("aria-disabled") == "true"
         and "href" not in c["attrs"]

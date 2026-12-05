@@ -1,4 +1,5 @@
 {% extends 'core/home.html' %}
+{% from 'activities/components.html' import activity_card %}
 {% block welcome_description %}Un lloc per cuidar-te i sentir-te acompanyat, cada dia.{% endblock %}
 {% block daily_section %}
 <section class="panel workflow-panel daily-panel" aria-labelledby="day-title">
@@ -8,5 +9,8 @@
   {% else %}<p>No tens preses programades per avui.</p>{% endif %}
   {% if day.upcoming %}{% set i = day.upcoming[0] %}<div class="next-reminder">{{ icon('bell') }}<div><strong>Pròxima presa · {{ 'Avui' if i.day == day.today else 'Demà' }} a les {{ i.hour }}</strong><p>{{ i.name }} · {{ i.dose | int if i.dose == i.dose | int else i.dose }} {{ i.dose_unit }}</p></div></div>{% elif day.total %}<p>No tens més preses previstes en les pròximes 24 hores.</p>{% endif %}
   <a class="text-link" href="{{ url_for('medication.overview') }}">Consultar la medicació {{ icon('arrow-right') }}</a>
+  <h3 class="daily-activities-title">{{ icon('calendar-days') }} Pròxims moments en companyia</h3>
+  {% for a in activities[:2] %}{{ activity_card(a) }}{% else %}<p>Encara no tens activitats futures als teus grups.</p>{% endfor %}
+  <a class="text-link" href="{{ url_for('activities.overview', _anchor='upcoming') }}">Consultar les activitats {{ icon('arrow-right') }}</a>
 </section>
 {% endblock %}

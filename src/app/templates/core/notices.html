@@ -2,12 +2,14 @@
 {% from 'components/notices.html' import notice %}
 {% block title %}Avisos{% endblock %}
 {% block content %}
-<div class="page-heading"><p class="eyebrow">{{ 'ESPAI MÈDIC' if clinical else 'AL TEU COSTAT' }}</p><h1>Avisos</h1><p>{{ 'Alertes dels teus pacients assignats.' if clinical else 'La medicació, les visites i la salut, en un mateix lloc.' }}</p></div>
+<div class="page-heading"><p class="eyebrow">{{ 'ESPAI MÈDIC' if clinical else 'AL TEU COSTAT' }}</p><h1>Avisos</h1><p>{{ 'Alertes dels teus pacients assignats.' if clinical else 'La medicació, les visites, la salut i les activitats, en un mateix lloc.' }}</p></div>
 {% if not clinical %}
 <section class="panel workflow-panel"><h2>{{ icon('pill') }} La meva medicació</h2><p>Preses pendents d’avui i recordatoris de les pròximes 24 hores.</p>
 {% for m in medication %}{{ notice('pill', m.name, ('Presa pendent · ' if m.due | default(false) else 'Pròxima presa · ') ~ m.dose ~ ' ' ~ m.dose_unit, m.at, url_for('medication.overview')) }}{% else %}<p>No tens recordatoris de medicació pendents.</p>{% endfor %}</section>
 <section class="panel workflow-panel"><h2>{{ icon('calendar-days') }} Les meves visites</h2>
 {% for v in visits %}{{ notice('calendar-days', 'Visita confirmada' if v.status != 'REQUESTED' else 'Sol·licitud rebuda', v.reason_label ~ ' · ' ~ v.modality_label ~ ('. ' ~ v.response if v.response else ''), v.at or v.requested_at, url_for('medical_records.overview', _anchor='visit-requests'), 'Pendent de resposta' if v.status == 'REQUESTED' else 'Cita de demostració') }}{% else %}<p>No tens avisos de visites.</p>{% endfor %}</section>
+<section class="panel workflow-panel"><h2>{{ icon('calendar-days') }} Les meves activitats</h2><p>Pròximes trobades dels teus grups.</p>
+{% for a in activities %}{{ notice(a.icon, a.name, a.group_name ~ ' · ' ~ a.location ~ '. ' ~ a.description, a.at, url_for('activities.detail', group_id=a.group_id)) }}{% else %}<p>No tens recordatoris d’activitats.</p>{% endfor %}</section>
 {% endif %}
 <section class="panel workflow-panel"><h2>{{ icon('heart-pulse') }} {{ 'Alertes de salut' if clinical else 'La meva salut' }}</h2>
 {% for a in alerts %}{{ notice('heart-pulse', a.name if clinical else 'El teu metge té un avís de salut', ('Mesura simulada de freqüència cardíaca. ' ~ ('Pendent de revisió mèdica.' if a.status == 'PENDING' else 'El metge ja l’ha revisat.')), a.at, url_for('medical.patient_detail', patient_id=a.patient_id, _anchor='alerts') if clinical else url_for('medical_records.overview', _anchor='monitoring'), 'Revisat' if a.status == 'REVIEWED' else 'Pendent de revisió') }}{% else %}<p>No hi ha avisos de salut.</p>{% endfor %}

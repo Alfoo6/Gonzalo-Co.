@@ -28,6 +28,7 @@ def home():
         "core/patient_home.html",
         profile=profile,
         day=components()["medication"].daily_view(current_user.id, patient_id),
+        activities=components()["activities"].upcoming(current_user.id, patient_id),
     )
 
 
@@ -73,4 +74,5 @@ def notices():
         alerts=view["alerts"],
         visits=view["visit_requests"],
         medication=medication,
+        activities=components()["activities"].upcoming(current_user.id, patient_id),
     )

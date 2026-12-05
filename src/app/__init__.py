@@ -13,6 +13,7 @@ from .factories.alert_factory import AlertFactory
 from .forms.auth import LogoutForm
 from .interfaces.clock import SystemClock
 from .persistence import configure_persistence
+from .services.activities import ActivityService
 from .services.alerts import AlertService
 from .services.auth import AuthService
 from .services.errors import DomainError
@@ -59,6 +60,7 @@ def create_app(config=None, *, clock=None) -> Flask:
         "alerts": alerts,
         "queries": QueryService(sessions),
         "visits": VisitService(sessions, app_clock),
+        "activities": ActivityService(sessions, app_clock),
     }
 
     @login_manager.user_loader
@@ -78,7 +80,16 @@ def create_app(config=None, *, clock=None) -> Flask:
     def unauthorized():
         return redirect(url_for("auth.login"))
 
-    from .controllers import auth, core, health, medical, medical_records, medication, visits
+    from .controllers import (
+        activities,
+        auth,
+        core,
+        health,
+        medical,
+        medical_records,
+        medication,
+        visits,
+    )
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(core.bp)
@@ -87,6 +98,7 @@ def create_app(config=None, *, clock=None) -> Flask:
     app.register_blueprint(medication.bp)
     app.register_blueprint(visits.bp)
     app.register_blueprint(health.bp)
+    app.register_blueprint(activities.bp)
 
     @app.template_filter("local_time")
     def local_time(value):

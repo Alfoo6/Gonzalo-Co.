@@ -1,0 +1,14 @@
+{% from 'components/icons.html' import icon %}
+{% macro group_card(g) %}
+<a class="group-card" href="{{ url_for('activities.detail', group_id=g.id) }}">
+  <div class="module-top"><span class="module-icon">{{ icon(g.icon) }}</span><span class="category-label">{{ g.category_label }}</span></div>
+  <h3>{{ g.name }}</h3><p>{{ g.description }}</p>
+  <div class="group-card-footer"><span>{{ icon('users-round') }} {{ g.participants }} {{ 'participant' if g.participants == 1 else 'participants' }}</span><span>{{ 'Ja en formes part' if g.joined else 'Veure el grup' }} {{ icon('arrow-right') }}</span></div>
+</a>
+{% endmacro %}
+{% macro activity_card(a, link=true) %}
+{% set tag = 'a' if link else 'article' %}
+<{{ tag }} class="activity-card" {% if link %}href="{{ url_for('activities.detail', group_id=a.group_id) }}"{% endif %}>
+  <span class="module-icon">{{ icon(a.icon) }}</span><div><p class="activity-time">{{ icon('calendar-days') }} {{ a.at | visit_time }}</p><h3>{{ a.name }}</h3><p>{{ a.description }}</p><p class="activity-place">{{ icon('map-pin') }} {{ a.location }}</p>{% if link %}<p class="field-hint">{{ a.group_name }}</p>{% endif %}</div>{% if link %}<span class="module-arrow">{{ icon('arrow-right') }}</span>{% endif %}
+</{{ tag }}>
+{% endmacro %}

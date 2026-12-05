@@ -1,5 +1,17 @@
 # SeniorLife: normes de desenvolupament
 
+**Distribució autoritzada el 05/12/2026:** revisió humana d'Activitats satisfactòria;
+desenvolupament funcional tancat provisionalment. Només comprovació de distribució
+amb entorn/base nous, higiene de Git i README breu. No és l'auditoria final.
+Mantén la demo actual al port 5000; commit i push requereixen confirmació posterior.
+
+**Excepció explícitament autoritzada el 05/12/2026:** després de fase 4,
+implementar Activitats i grups d'interès (cerca, detall, pertinença i agenda),
+amb integració de dades reals a Inici/Avisos. Aquesta autorització substitueix
+només les exclusions antigues d'Activitats/grups i el límit de fase inicial.
+Contactes, Missatges i Videotrucades continuen amb «Pròximament». Sense altres
+ampliacions, auditoria final, commits ni push; resultat pendent de revisió humana.
+
 ## Context i fonts
 
 - Projecte universitari d'Enginyeria del Programari (UAB), equip Gonzalo&Co. Lliurament de P11: 18/12/2026. És un prototip funcional, no una aplicació de producció; prioritza qualitat, simplicitat, coherència i testabilitat.

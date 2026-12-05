@@ -1,5 +1,21 @@
 # SeniorLife — Arquitectura proposada de la V1
 
+**Ampliació social autoritzada (05/12/2026):** abans d'implementar-la es concreta
+P8: `InterestGroup` representa el grup d'interès dins de XarxaSocial; no es crea
+una xarxa ni jerarquies de Persona/Amic/Familiar. `GroupMembership` associa un
+Patient a un grup amb parella única i dates d'alta/baixa; la baixa es conserva
+perquè el seed no desfaci decisions. Reinscriure reactiva la mateixa pertinença.
+El nombre de participants és COUNT de pertinences sense baixa, mai un camp editable.
+S'admeten grups amb 0 o 1 participants, adaptant el mínim 2 de P8 al catàleg.
+`Activity` és l'extensió autoritzada de W5: grup, nom, descripció, instant UTC i
+lloc; pertànyer al grup incorpora totes les seves activitats futures (> now).
+Categories tancades amb CHECK, FK restrictives i cap inscripció per activitat.
+Activitats només és accessible al pacient propietari; no depèn del registre mèdic.
+Una única pantalla W5 amb dues pestanyes i agenda, més detall de grup amb baixa
+confirmada al servidor. Inici i Avisos consulten la mateixa agenda sense escriure
+ni generar notificacions. Les exclusions socials antigues s'actualitzen únicament
+per aquesta ampliació; no s'inicia Quality & delivery.
+
 **Fase 4 autoritzada (05/12/2026):** s'implementa el nucli cardíac de §5.2 i §6,
 amb les adaptacions de P9 ja acordades: mesura escalar, un dispositiu simulat per
 pacient, Simple Factory d'alerta MEDICAL i una Strategy interna sense xarxa.
@@ -472,3 +488,25 @@ Avisos agrega MedicationService.daily_view i les consultes autoritzades de visit
 i alertes. La macro `components/notices.html` rep icona, títol, descripció, data i
 enllaç: permet una futura categoria d’activitats sense crear ara dades ni serveis
 socials. No s’implementen constants secundàries, canals externs o clau temporal.
+
+### Ampliació d'Activitats i grups — 05/12/2026
+
+Migració additiva `ca0e578fe714` després de `405236cb17e5`: `interest_group`,
+`group_membership` i `activity`. Categoria StrEnum amb CHECK, nom de grup únic,
+parella pacient/grup única, dates de baixa coherents, camps obligatoris no buits,
+FK i índexs per grup/instant. No s'alteren taules mèdiques ni es fan esborrats en baixa.
+
+`ActivityService.groups/detail/upcoming/set_membership` revalida sempre el pacient
+propietari amb AccessPolicy. Consultes retornades com a diccionaris materialitzats;
+comandos amb una transacció, alta/baixa idempotents i rollback/503 per bloqueig.
+Catàleg petit: categoria es filtra en SQL i nom/descripció amb `casefold` Python,
+per respectar majúscules amb accents i tractar `%`/`_` literalment a SQLite.
+UTCInstant i Clock existents, ordre `(starts_at,id)`, futur estricte `starts_at > now`.
+
+Blueprint `activities`: GET `/activities` (pestanyes `mine/discover`, `q`, `category`)
+i `/activities/groups/<group_id>`; POST al detall amb `/join` o `/leave`.
+La identitat del pacient prové de la sessió; camps d'identitat injectats es deneguen.
+CSRF global i baixa amb confirmació obligatòria; PRG 303. Inici presenta les dues
+primeres activitats i Avisos totes les futures, amb la macro existent, sense generar
+Notification ni processos nous. `seed_activities` comparteix la transacció del seed:
+només crea activitats en crear el grup i conserva pertinences amb baixa registrada.

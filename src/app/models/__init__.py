@@ -1,3 +1,4 @@
+from .activities import Activity, GroupMembership, InterestGroup
 from .alert import Alert, Notification
 from .medical_record import MedicalRecord
 from .medical_visit import MedicalVisit
@@ -7,6 +8,9 @@ from .patient import Patient
 from .user import User
 
 __all__ = [
+    "Activity",
+    "GroupMembership",
+    "InterestGroup",
     "Alert",
     "Notification",
     "ConsentEvent",

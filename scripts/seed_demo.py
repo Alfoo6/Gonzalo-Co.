@@ -20,6 +20,8 @@ from src.app.models import (
 )
 from src.app.models.enums import Role
 
+from .seed_activities import seed_activities
+
 DEMO_PASSWORD = "SeniorLifeDemo!13"
 DEMO_ACCOUNTS = (
     ("metge.a@example.test", Role.DOCTOR, "Joan Soler", "+34930000001", None),
@@ -137,6 +139,7 @@ def seed_demo(sessions, clock):
                             for minute in (8 * 60, 20 * 60)
                         ]
                     )
+        seed_activities(session, clock)
         session.flush()
     return created
 

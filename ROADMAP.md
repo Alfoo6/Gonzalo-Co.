@@ -1,5 +1,14 @@
 # SeniorLife — Pla d'implementació incremental
 
+**Revisió humana del 05/12/2026:** Activitats aprovada satisfactòriament.
+Desenvolupament funcional tancat provisionalment. Autoritzada només la comprovació
+de distribució de §10.7, sense iniciar l'auditoria final ni fer commit/push.
+
+**Actualització d'abast del 05/12/2026:** autoritzada exclusivament l'ampliació
+Activitats i grups després de fase 4 i abans de Quality & delivery. No s'inicia
+l'auditoria final ni cap altra ampliació. Revisió humana abans de compartir;
+sense commits ni push. La traçabilitat nova és a SPEC §7 i evidències a §10.6.
+
 Pla del 04/12/2026 per al lliurament del 18/12/2026. Referències: [AGENTS.md](AGENTS.md), [SPEC.md](SPEC.md) i [ARCHITECTURE.md](ARCHITECTURE.md). L'especificació i l'arquitectura estan aprovades, amb telèfon obligatori per al metge i opcional per al pacient. **Foundation aprovada per l'equip després de la implementació, l'auditoria tècnica independent i una revisió visual humana satisfactòria.** Aquest document ordena el treball; no redefineix els contractes ni el model.
 
 ## 1. Prioritat, dependències i estat
@@ -12,12 +21,12 @@ El nucli entregable són els **21 requisits I** de SPEC. Els quatre requisits S 
 | 2 — Medical workflow | Fase 1 verificada | Registre validable amb medicació i llindars reals | Aprovació humana funcional i qualitat visual satisfactòria comunicades per l'equip el 05/12/2026. Reorientació de producte a §10.3; evidència tècnica de fase 2 a §10.2 |
 | 3 — Medication | Fase 2 verificada | Tractament i preses funcionals sense perdre historial | Aprovació visual i funcional satisfactòria comunicada per l'equip el 05/12/2026; §10.3–10.4. Ajustos autoritzats de targetes i visites a §10.4 |
 | 4 — Monitoring & alerts | Fases 2–3 verificades | Flux cardíac i alertes completes; tot el nucli I disponible | Implementada; revisió humana pendent. Evidències a §10.5 |
+| Ampliació — Activitats i grups | Fase 4 verificada automàticament; autorització explícita | Descoberta, pertinença i agenda amb Inici/Avisos | Aprovació humana satisfactòria comunicada per l'equip. §10.6–10.7 |
 | 5 — Quality & delivery | Fases 1–4 verificades | V1 entregable amb evidències i instruccions reproduïbles | Pendent / sense execució |
 | 6 — Optional improvements | Fase 5 completada i autorització explícita per a les ampliacions escollides | Millores seleccionades, sense regressions del nucli | Pendent / no autoritzada encara |
 
-**Prioritat comunicada el 05/12/2026:** després de fase 4, l'equip vol dedicar la
-següent iteració a Activitats i grups d'interès. Aquesta ampliació i la revisió
-final continuen pendents d'autorització; no s'han iniciat en aquesta fase.
+**Autorització posterior del 05/12/2026:** Activitats i grups és l'última
+ampliació funcional autoritzada. La revisió final continua sense iniciar-se.
 
 **Dependències que no es poden simular:**
 
@@ -407,3 +416,114 @@ els fluxos funcionals tenen proves HTTP. Sense auditoria WCAG. Constants
 secundàries, canals externs i clau temporal pendents. Sense ECG, dispositius
 físics, processos de fons ni comunicacions reals. README reduït a arrencada,
 comptes i enllaços. Sense commits/push, Activitats ni fase de revisió final.
+
+
+### 10.6 Activitats i grups d'interès — 05/12/2026
+
+**Abast autoritzat:** última ampliació funcional després de fase 4; no s'inicia
+Quality & delivery ni altres funcions. P5 CU3 p. 5–6, P6 p. 1, P8 i P10 W5
+inspeccionats en text i imatge. Desviacions del radi/recomanacions, jerarquies i
+cardinalitat documentades a SPEC §7 i ARCHITECTURE. Originals/releases intactes.
+
+**Resultat:** Activitats és la tercera targeta completa operativa. Una pantalla
+amb Els meus grups, Descobrir grups i agenda pròpia; cerca per nom/descripció,
+categories visibles, detall, participants reals, alta confirmada i baixa amb
+confirmació obligatòria. Inici mostra els dos plans més pròxims i Avisos agrega
+les activitats futures amb la macro existent. Baixa conserva grup i activitats.
+Contactes/Missatges/Videotrucades mantenen «Pròximament». Interfície catalana i
+components/paleta aprovats, sense funcionalitats mèdiques noves.
+
+**Persistència:** models InterestGroup, GroupMembership i Activity; migració
+additiva `ca0e578fe714`, FK/CHECK/UQ/índexs. La baixa conserva la parella per no
+reinscriure amb el seed; alta repetida no duplica ni altera l'instant. Set grups,
+catorze activitats futures inicials i quatre pertinences actives d'exemple.
+Sense renovar dates ni alterar dades existents en reexecutar el seed.
+
+**Traçabilitat i proves:** `tests/integration/test_activities.py` aporta 28 casos:
+RF-A-01/02 cerca/categoria/accent/literals, detall, sense resultats i XSS;
+RF-A-03/04 persistència entre factories, reintents, baixa/reinscripció, comptadors
+i seed després de baixa; RF-A-05/06 frontera exacta/passat/futur, ordre, lectures
+sense escriptures, Inici/Avisos i aïllament; RF-A-07 autorització de cada operació,
+HTTP entre rols, camps injectats, CSRF, rollback injectat i 13 restriccions reals;
+RF-A-08 idempotència del seed i migració preservant totes les files anteriors.
+Els tests antics de sis targetes s'actualitzen a tres enllaços i tres pendents,
+conservant les comprovacions de navegació, semàntica i absència de controls niats.
+
+**Verificació completa:** Python 3.13.14 al venv existent, sense dependències noves
+d'execució. `pytest --cov=src/app --cov-report=term-missing -q --tb=short`:
+**203 passed, 98%** (1995 instruccions, 48 no cobertes), **375,77 s**; sense avisos
+emesos. Ruff: **All checks passed**; format: **93 files left unchanged**;
+pip check: **No broken requirements found**. Els models, formularis i servei
+socials tenen cobertura del 100%; no és una garantia d'auditoria completa.
+
+**Bases locals i demo:** còpies de seguretat a tmp abans d'upgrade de les dues
+bases locals. Comparades totes les columnes/files prèvies: preservades, incloses
+les 3 mesures, 2 alertes, 3 esdeveniments de consentiment, 3 visites i la presa de
+la demo de revisió. Upgrade/seed repetits no canvien cap fila; FK check buit i
+`db check` sense divergències. Una única instància al port 5000 amb la base de
+revisió preservada. HTTP real amb els quatre comptes: Inici, perfil, Avisos,
+Salut/Medicació o àrea mèdica, grups/cerca/detall/estat buit, permisos i recursos
+locals; login/lectures/logout no modifiquen cap fila persistent.
+
+**Revisió visual:** Brave, finestra ampla de 1280 px i comprovació parcial a 670 px.
+Inici amb activitats, pestanyes, catàleg/categories/targetes, detall amb activitats,
+confirmació de baixa desplegada i Avisos inspeccionats; cerca sense resultats
+comprovada des de la UI. Sense problemes visibles a les zones inspeccionades.
+La primera inspecció de Brave va ser rebutjada per aprovació automàtica perquè
+la finestra podia mostrar GitHub; l'usuari n'ha autoritzat explícitament l'accés.
+Prémer l'alta persistent a la demo també ha estat rebutjat per aprovació automàtica;
+no s'ha executat ni s'ha eludit. Alta/baixa sí verificades amb SQLite aïllat i HTTP
+en tests; el recorregut visual amb mutacions queda per a revisió humana o
+l'autorització específica sol·licitada. No s'ha completat comprovació exhaustiva
+de mòbil, teclat o WCAG. Demo deixada a Activitats amb el compte fictici B.
+
+**Límits:** agenda només dels grups propis i futurs; sense inscripcions individuals,
+administració, xats, geolocalització, reserves, IA ni notificacions externes/de fons.
+Les dates fictícies inicials acabaran passant i el seed no les renova. Revisió
+humana pendent. README breu; cap commit/push ni auditoria final.
+
+
+### 10.7 Comprovació de distribució — 05/12/2026
+
+Revisió humana d'Activitats satisfactòria comunicada per l'equip; desenvolupament
+funcional tancat provisionalment. Aquesta comprovació no inicia Quality & delivery
+ni l'auditoria final, i no autoritza commit ni push.
+
+- Git: `main`, seguiment `origin/main`, HEAD/remot `9758930`; consulta real
+  `ls-remote` confirma una única branca remota main amb el mateix SHA. Índex buit;
+  abans de confirmar, 26 fitxers candidats canviats (16 modificats, 10 nous).
+  Remot origin: `https://github.com/Alfoo6/SeniorLife`.
+- Higiene: revisats els 151 fitxers distribuïbles i 101 blobs de text històrics.
+  Sense patrons de secrets personals detectats ni fitxers locals/privats a la
+  selecció o a l'índex; cap fitxer versionat que estigui ignorat. Les dues
+  assignacions literals detectades són explícitament de demo/test. Bases, backups,
+  entorns, caches i configuracions locals queden exclosos. `.env.example` és només
+  una plantilla. `.gitignore` ampliat; 23 exemples d'exclusió comprovats, i els
+  recursos necessaris continuen admesos. No és una garantia d'auditoria de secrets.
+- Distribució: còpia de treball exportada exclusivament dels fitxers versionats
+  i nous no ignorats, sense `.git`, base ni venv. Inclou requirements/runtime i dev,
+  sis migracions, scripts d'arrencada/seed, vistes, recursos Bootstrap/Lucide locals
+  amb llicències, marca, codi i tests. Originals acadèmics preservats.
+- Instal·lació: venv nou amb Python 3.13.14, sense site-packages compartits ni
+  paquets d'usuari. Requirements d'execució instal·lats abans de verificar la demo;
+  requirements-dev instal·lats després, també correctes. `pip check` correcte.
+- Arrencada neta: executat el main real del runner amb factory, configuració,
+  migracions i seed, interceptant només Flask.run abans d'obrir el socket.
+  WSGI/HTTP comprovat en procés amb la seva base nova: quatre logins, navegació
+  per rol, Salut/Medicació o àrea mèdica, grups/cerca/detall/estat buit, Avisos,
+  recursos locals i logout. Sense segon servidor ni alteració de la demo actual.
+- Dades reproduïbles: quatre comptes, dos pacients DRAFT/VALIDATED, dos rellotges,
+  tractament B amb dos horaris, set grups, catorze activitats futures i quatre
+  pertinences inicials. Sense mesures ni consentiments fabricats. A la base
+  descartable, alta/reintent/baixa i reexecució del runner conserven decisions;
+  comparació completa de files correcta. `db check` sense divergències,
+  `foreign_key_check` buit i revisió `ca0e578fe714`.
+- Qualitat de distribució: Ruff correcte, format 93 fitxers i pip check correcte
+  a l'entorn net; `git diff --check` correcte. No s'ha repetit la regressió funcional
+  de 203 tests de §10.6 perquè aquesta iteració només modifica documentació/ignores.
+- README reduït a descripció, Python/pip, descàrrega, tres ordres, URL i els quatre
+  comptes ficticis. Instruccions PowerShell comprovades; alternativa de paths per
+  Linux/macOS indicada, sense executar aquests sistemes en aquest ordinador.
+- Demo preservada: hashes de les dues bases locals sense canvis; servidor existent
+  únic al port 5000, sense reiniciar-lo. La còpia de revisió, venv, logs i manifest
+  són a tmp i no s'inclourien al commit. Cap canvi funcional ni commit/push.

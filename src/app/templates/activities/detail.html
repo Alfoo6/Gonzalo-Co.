@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'activities/components.html' import activity_card %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<a class="text-link" href="{{ url_for('activities.overview', tab='mine' if group.joined else 'discover') }}">{{ icon('arrow-left') }} Tornar als grups</a>
+<section class="panel workflow-panel group-detail"><span class="module-icon">{{ icon(group.icon) }}</span><p class="eyebrow">{{ group.category_label }}</p><h1>{{ group.name }}</h1><p>{{ group.description }}</p><p>{{ icon('users-round') }} {{ group.participants }} {{ 'participant' if group.participants == 1 else 'participants' }}</p>
+{% if group.joined %}
+<p class="membership-state">{{ icon('circle-check') }} Ja formes part d’aquest grup</p><p>Les seves pròximes activitats ja són a la teva agenda.</p>
+<details {% if leave_form.errors %}open{% endif %}><summary>Sortir del grup</summary><p>Deixaràs de veure les seves activitats a la teva agenda i als avisos. Sempre pots tornar a apuntar-t’hi.</p>
+<form method="post" action="{{ url_for('activities.leave', group_id=group.id) }}">{{ leave_form.hidden_tag() }}<div class="check-field">{{ leave_form.confirm(class_='form-check-input') }}{{ leave_form.confirm.label }}{% for error in leave_form.confirm.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}</div><button class="btn btn-outline-secondary" type="submit">{{ icon('log-out') }} Confirmar la sortida</button></form></details>
+{% else %}<p>Apunta-t’hi per veure les seves activitats a la teva agenda.</p><form method="post" action="{{ url_for('activities.join', group_id=group.id) }}">{{ join_form.hidden_tag() }}<button class="btn btn-primary request-submit" type="submit">{{ icon('user-plus') }} Apuntar-m'hi</button></form>{% endif %}
+</section>
+<section class="panel workflow-panel"><h2>{{ icon('calendar-days') }} Activitats programades</h2><p>Dates i hores locals. No cal apuntar-se a cada activitat.</p>{% for a in group.activities %}{{ activity_card(a, false) }}{% else %}<p>Aquest grup encara no té activitats futures programades.</p>{% endfor %}</section>
+<p class="demo-note">{{ icon('info') }} Grups, activitats i llocs ficticis de demostració.</p>
+{% endblock %}
